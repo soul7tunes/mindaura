@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 
 interface IOSLargeTitleHeaderProps {
@@ -21,7 +21,11 @@ export const IOSLargeTitleHeader: React.FC<IOSLargeTitleHeaderProps> = ({
   rightAccessory,
   testId,
 }) => {
-  const { scrollY } = useScroll();
+  const containerRef = useRef<HTMLElement | null>(null);
+  if (!containerRef.current && typeof document !== 'undefined') {
+    containerRef.current = document.getElementById('ma-main-scroll');
+  }
+  const { scrollY } = useScroll({ container: containerRef });
   const titleScale = useTransform(scrollY, [0, 64], [1, 0.5]);
   const titleOpacity = useTransform(scrollY, [0, 52], [1, 0]);
   const titleY = useTransform(scrollY, [0, 64], [0, -10]);

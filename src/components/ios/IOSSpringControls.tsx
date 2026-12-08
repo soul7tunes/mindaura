@@ -366,7 +366,7 @@ export const IOSSlider: React.FC<IOSSliderProps> = ({
         setDragging(false);
         const stepY = e.clientY - g.lastY;
         g.lastY = e.clientY;
-        if (Math.abs(stepY) > 0) window.scrollBy(0, -stepY);
+        if (Math.abs(stepY) > 0) document.getElementById('ma-main-scroll')?.scrollBy(0, -stepY);
         return;
       }
 
@@ -387,7 +387,7 @@ export const IOSSlider: React.FC<IOSSliderProps> = ({
     if (g.mode === 'scroll-page') {
       const stepY = e.clientY - g.lastY;
       g.lastY = e.clientY;
-      if (Math.abs(stepY) > 0) window.scrollBy(0, -stepY);
+      if (Math.abs(stepY) > 0) document.getElementById('ma-main-scroll')?.scrollBy(0, -stepY);
       return;
     }
 
