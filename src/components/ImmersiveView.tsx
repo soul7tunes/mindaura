@@ -34,6 +34,7 @@ export const ImmersiveView: React.FC = () => {
   const [uiHidden, setUiHidden] = useState(false);
   const [swipeOffsetY, setSwipeOffsetY] = useState(0);
   const lastTapAtRef = useRef<number>(0);
+  const singleTapTimerRef = useRef<number | null>(null);
   const swipeGestureRef = useRef<{
     pointerId: number;
     startX: number;
@@ -70,6 +71,21 @@ export const ImmersiveView: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleExitImmersive]);
+
+  // Auto-hide controls after idle (best practice for immersive players).
+  useEffect(() => {
+    if (uiHidden) return;
+    const timer = window.setTimeout(() => setUiHidden(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [uiHidden]);
+
+  // Browser/Android back exits immersive instead of leaving the app.
+  useEffect(() => {
+    window.history.pushState({ maImmersive: true }, '');
+    const onPop = () => handleExitImmersive();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, [handleExitImmersive]);
 
   const toggleMinimalUi = useCallback(() => {
@@ -127,14 +143,17 @@ export const ImmersiveView: React.FC = () => {
     }
     setSwipeOffsetY(0);
 
-    // Touch/mouse double-tap detection when user didn't drag
+    // Single tap = hide/show controls; double-tap = exit (user's rule).
+    // Single tap is delayed briefly so a double-tap can win.
     if (!g.moved) {
       const now = Date.now();
       if (now - lastTapAtRef.current <= 320) {
         lastTapAtRef.current = 0;
-        toggleMinimalUi();
+        if (singleTapTimerRef.current) window.clearTimeout(singleTapTimerRef.current);
+        handleExitImmersive();
       } else {
         lastTapAtRef.current = now;
+        singleTapTimerRef.current = window.setTimeout(() => toggleMinimalUi(), 330);
       }
     }
   };
@@ -154,7 +173,7 @@ export const ImmersiveView: React.FC = () => {
         opacity: swipeOffsetY > 0 ? Math.max(0.45, 1 - swipeOffsetY / 260) : 1,
         transition: swipeOffsetY === 0 ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease' : 'none',
       }}
-      className="immersive-dark relative h-screen w-full overflow-hidden bg-[#040406] text-white select-none"
+      className="immersive-dark relative h-full w-full overflow-hidden bg-[#040406] text-white select-none"
     >
       {/* Fullscreen Three.js 3D Audio-Reactive Sphere + Orbiting Particles */}
       <Suspense fallback={null}>
@@ -200,7 +219,7 @@ export const ImmersiveView: React.FC = () => {
             className="pointer-events-none fixed inset-x-0 z-20 flex justify-center"
           >
             <span className="ios-caption text-white tracking-wide">
-              Double-tap to show controls
+              Tap to show controls · Double-tap to exit
             </span>
           </motion.div>
         )}

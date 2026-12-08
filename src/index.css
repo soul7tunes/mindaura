@@ -907,3 +907,13 @@ body::after {
   .ma-dock-shrunk { transform: none; }
   .ma-dock-shrunk .ma-dock-label { opacity: 1; }
 }
+
+/* Immersive preview aurora poster: transform/opacity only, IO-paused off-screen */
+@keyframes ma-aurora-drift { 0%{transform:translate(-36px,-14px) scale(1)} 50%{transform:translate(36px,18px) scale(1.12)} 100%{transform:translate(-36px,-14px) scale(1)} }
+@keyframes ma-aurora-drift-rev { 0%{transform:translate(30px,16px) scale(1.08)} 50%{transform:translate(-30px,-12px) scale(0.96)} 100%{transform:translate(30px,16px) scale(1.08)} }
+.ma-aurora-drift { animation: ma-aurora-drift 9s ease-in-out infinite; will-change: transform; }
+.ma-aurora-drift-rev { animation: ma-aurora-drift-rev 11s ease-in-out infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .ma-aurora-drift, .ma-aurora-drift-rev { animation: none; } }
+/* Continuous sections: anchor offset under mobile header */
+[data-ma-section] { scroll-margin-top: 124px; }
+@media (min-width: 1024px) { [data-ma-section] { scroll-margin-top: 20px; } }

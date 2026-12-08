@@ -46,6 +46,7 @@ interface StudioContextValue {
   section: AppSection;
   isImmersive: boolean;
   setSection: (s: AppSection) => void;
+  setActiveSection: (s: AppSection) => void;
   enterImmersive: () => void;
   exitImmersive: () => void;
   method: AudioMethod;
@@ -164,20 +165,19 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const elapsedSecondsRef = useRef<number>(0);
   const sleepFadeActiveRef = useRef<boolean>(false);
 
+  // Continuous one-page scroll: setSection = navigate (smooth-scroll to the
+  // section in the single scroll flow). Immersive here means its preview
+  // section; fullscreen is enterImmersive() only.
   const setSection = useCallback((next: AppSection) => {
-    if (next === 'immersive') {
-      setIsImmersive(true);
-      setSectionState((prev) => {
-        if (prev !== 'immersive') {
-          lastNonImmersiveSectionRef.current = prev;
-        }
-        return prev;
-      });
-      return;
-    }
-    lastNonImmersiveSectionRef.current = next;
-    setIsImmersive(false);
     setSectionState(next);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('ma:scroll-to-section', { detail: next }));
+    }
+  }, []);
+
+  // Scroll-spy updates the active section without scrolling.
+  const setActiveSection = useCallback((next: AppSection) => {
+    setSectionState((prev) => (prev === next ? prev : next));
   }, []);
 
   const enterImmersive = useCallback(() => {
@@ -191,10 +191,10 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const exitImmersive = useCallback(() => {
-    const target = lastNonImmersiveSectionRef.current;
-    const restored = target === 'immersive' ? 'studio' : target;
+    // Shell stays mounted under the overlay, so scroll position is preserved;
+    // land back on the Immersive preview section.
     setIsImmersive(false);
-    setSectionState(restored);
+    setSectionState('immersive');
   }, []);
 
   const targetHz = useMemo(() => {
@@ -653,6 +653,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         section,
         isImmersive,
         setSection,
+        setActiveSection,
         enterImmersive,
         exitImmersive,
         method,

@@ -1,10 +1,12 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { HomeView } from './components/HomeView';
+import { ImmersivePreview } from './components/ImmersivePreview';
 import { NavigationShell } from './components/NavigationShell';
 import { OfflineBanner } from './components/PWAInstallButton';
+import type { AppSection } from './types/audio';
 
-// Code-split non-home screens so first load ships only Home + shell.
+// Code-split heavy screens; each mounts only when near the viewport.
 const ImmersiveView = lazy(() => import('./components/ImmersiveView').then((m) => ({ default: m.ImmersiveView })));
 const PresetsView = lazy(() => import('./components/PresetsAndSessionsView').then((m) => ({ default: m.PresetsView })));
 const SessionsView = lazy(() => import('./components/PresetsAndSessionsView').then((m) => ({ default: m.SessionsView })));
@@ -14,49 +16,121 @@ const SoundLibraryView = lazy(() => import('./components/SoundLibraryView').then
 const StudioView = lazy(() => import('./components/StudioView').then((m) => ({ default: m.StudioView })));
 import { StudioProvider, useStudio } from './context/StudioContext';
 
+/** Lazy-mount a section when it approaches the viewport (IO, rootMargin). */
+const LazySection: React.FC<{
+  id: AppSection;
+  label: string;
+  eager?: boolean;
+  children: React.ReactNode;
+}> = ({ id, label, eager, children }) => {
+  const ref = useRef<HTMLElement | null>(null);
+  const [mounted, setMounted] = useState(Boolean(eager));
+
+  useEffect(() => {
+    if (mounted) return;
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) setMounted(true);
+      },
+      { rootMargin: '700px 0px', threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mounted]);
+
+  return (
+    <section
+      ref={ref}
+      id={`ma-section-${id}`}
+      data-ma-section={id}
+      data-testid={`section-${id}`}
+      aria-label={label}
+      className={id === 'home' ? '' : 'mt-16'}
+    >
+      {mounted ? (
+        <Suspense
+          fallback={
+            <div className="flex min-h-[60vh] items-center justify-center" aria-hidden="true">
+              <span className="ios-caption text-white/50">{label}…</span>
+            </div>
+          }
+        >
+          {children}
+        </Suspense>
+      ) : (
+        <div className="flex min-h-[70vh] items-start pt-2" aria-hidden="true">
+          <h2 className="ios-title2 text-white/70">{label}</h2>
+        </div>
+      )}
+    </section>
+  );
+};
+
 const ActiveViewport: React.FC = () => {
-  const { section, isImmersive, setSection } = useStudio();
+  const { isImmersive, setSection } = useStudio();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('autostart') === '1') {
-      setSection('studio');
+      const t = window.setTimeout(() => setSection('studio'), 350);
+      return () => window.clearTimeout(t);
     }
   }, [setSection]);
 
   return (
-    <NavigationShell>
-      <AnimatePresence mode="wait">
-        {isImmersive ? (
+    <>
+      <NavigationShell>
+        {/* Continuous one-page scroll: Home → Settings, no tap needed. */}
+        <LazySection id="home" label="Home" eager>
+          <HomeView />
+        </LazySection>
+        <LazySection id="studio" label="Studio">
+          <StudioView />
+        </LazySection>
+        <LazySection id="immersive" label="Immersive" eager>
+          <ImmersivePreview />
+        </LazySection>
+        <LazySection id="library" label="Sound Library">
+          <SoundLibraryView />
+        </LazySection>
+        <LazySection id="presets" label="Presets">
+          <PresetsView />
+        </LazySection>
+        <LazySection id="sessions" label="Sessions">
+          <SessionsView />
+        </LazySection>
+        <LazySection id="science" label="Science Center">
+          <ScienceCenterView />
+        </LazySection>
+        <LazySection id="settings" label="Settings">
+          <SettingsView />
+        </LazySection>
+        <OfflineBanner />
+      </NavigationShell>
+
+      {/* Immersive fullscreen overlay: shell stays mounted underneath,
+          so exit returns to the exact scroll position. */}
+      <AnimatePresence>
+        {isImmersive && (
           <motion.div
-            key="immersive-page"
+            key="immersive-overlay"
+            data-testid="immersive-shell"
+            data-immersive="true"
             initial={{ opacity: 0, scale: 0.99 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="immersive-dark fixed inset-0 z-[10000] h-[100dvh] w-full overflow-hidden bg-[#050507] text-white"
           >
-            <Suspense fallback={null}><ImmersiveView /></Suspense>
-          </motion.div>
-        ) : (
-          <motion.div
-            key={section}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {section === 'home' && <HomeView />}
-            {section === 'studio' && <Suspense fallback={null}><StudioView /></Suspense>}
-            {section === 'library' && <Suspense fallback={null}><SoundLibraryView /></Suspense>}
-            {section === 'presets' && <Suspense fallback={null}><PresetsView /></Suspense>}
-            {section === 'sessions' && <Suspense fallback={null}><SessionsView /></Suspense>}
-            {section === 'science' && <Suspense fallback={null}><ScienceCenterView /></Suspense>}
-            {section === 'settings' && <Suspense fallback={null}><SettingsView /></Suspense>}
+            <Suspense fallback={null}>
+              <ImmersiveView />
+            </Suspense>
           </motion.div>
         )}
       </AnimatePresence>
-      <OfflineBanner />
-    </NavigationShell>
+    </>
   );
 };
 

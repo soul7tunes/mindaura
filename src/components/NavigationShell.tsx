@@ -62,9 +62,8 @@ const SECTION_TITLES: Record<AppSection, string> = {
 export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
     section,
-    isImmersive,
     setSection,
-    enterImmersive,
+    setActiveSection,
     status,
     playSession,
     pauseSession,
@@ -80,8 +79,6 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
   const [moreOpen, setMoreOpen] = useState(false);
   const [spyLabel, setSpyLabel] = useState('');
   const mainRef = useRef<HTMLElement | null>(null);
-  const scrollPositions = useRef<Partial<Record<AppSection, number>>>({});
-  const prevSection = useRef<AppSection>(section);
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll({ container: mainRef });
   const headerGlassOpacity = useTransform(scrollY, [8, 52], [0, 1]);
@@ -107,69 +104,47 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
   const themeMeta = THEME_META[activeTheme];
   const inMoreSection = MOBILE_MORE_TABS.some((item) => item.id === section);
 
-  // Preserve each view's scroll position; restore when returning to it.
+  // Scroll-spy: IntersectionObserver on the continuous sections updates
+  // the active nav item + "Now viewing" as the user scrolls Home→Settings.
   useEffect(() => {
     const main = mainRef.current;
     if (!main) return;
-    if (prevSection.current !== section) {
-      scrollPositions.current[prevSection.current] = main.scrollTop;
-      prevSection.current = section;
-    }
-    const saved = scrollPositions.current[section] ?? 0;
-    const raf = requestAnimationFrame(() => {
-      if (mainRef.current) mainRef.current.scrollTop = saved;
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [section]);
-
-  // Scroll-spy: IntersectionObserver (no scroll listeners) tracks the
-  // sub-section currently in view inside the scrollable main area.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: section change must re-observe the new view's sections
-  useEffect(() => {
-    const main = mainRef.current;
-    if (!main || isImmersive) return;
-    setSpyLabel('');
-    let observer: IntersectionObserver | null = null;
-    const setup = () => {
-      const sections = Array.from(main.querySelectorAll<HTMLElement>('section'));
-      if (!sections.length) return false;
-      if (!observer) {
-        observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting && entry.target.isConnected) {
-                const heading = entry.target.querySelector('h2');
-                const label = heading?.textContent?.trim();
-                if (label) setSpyLabel(label);
-              }
+    const sections = Array.from(main.querySelectorAll<HTMLElement>('[data-ma-section]'));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = (entry.target as HTMLElement).dataset.maSection as AppSection | undefined;
+            if (id) {
+              setActiveSection(id);
+              setSpyLabel(SECTION_TITLES[id]);
             }
-          },
-          { root: main, rootMargin: '-25% 0px -60% 0px', threshold: 0 },
-        );
-      }
-      sections.forEach((el) => {
-        if (!el.dataset.spyObserved) { el.dataset.spyObserved = '1'; observer?.observe(el); }
-      });
-      return true;
+          }
+        }
+      },
+      { root: main, rootMargin: '-28% 0px -58% 0px', threshold: 0 },
+    );
+    sections.forEach((el) => { observer.observe(el); });
+    return () => observer.disconnect();
+  }, [setActiveSection]);
+
+  // Nav tap = smooth-scroll to the section (instant under Reduced Motion).
+  useEffect(() => {
+    const onScrollTo = (e: Event) => {
+      const id = (e as CustomEvent<AppSection>).detail;
+      const main = mainRef.current;
+      const el = main?.querySelector<HTMLElement>(`[data-ma-section="${id}"]`);
+      if (!main || !el) return;
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     };
-    // Lazy views mount after a tick; retry briefly until sections exist.
-    let tries = 0;
-    const timer = window.setInterval(() => {
-      tries += 1;
-      setup();
-      if (tries > 20) window.clearInterval(timer);
-    }, 150);
-    return () => {
-      window.clearInterval(timer);
-      observer?.disconnect();
-    };
-  }, [section, isImmersive]);
+    window.addEventListener('ma:scroll-to-section', onScrollTo);
+    return () => window.removeEventListener('ma:scroll-to-section', onScrollTo);
+  }, [reduceMotion]);
 
   // Scroll-driven reveal: cards/sections fade-up as they enter the viewport.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: section change must re-observe the new view
   useEffect(() => {
     const main = mainRef.current;
-    if (!main || isImmersive || reduceMotion) return;
+    if (!main || reduceMotion) return;
     let observer: IntersectionObserver | null = null;
     const setup = () => {
       const els = Array.from(
@@ -192,31 +167,16 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
       els.forEach((el) => { el.classList.add('ma-scroll-reveal'); observer?.observe(el); });
       return true;
     };
-    let tries = 0;
-    const timer = window.setInterval(() => {
-      tries += 1;
-      setup();
-      if (tries > 20) window.clearInterval(timer);
-    }, 150);
-    return () => { window.clearInterval(timer); observer?.disconnect(); };
-  }, [section, isImmersive, reduceMotion]);
-
-  if (isImmersive) {
-    return (
-      <div
-        data-testid="immersive-shell"
-        data-immersive="true"
-        className="immersive-dark relative h-[100dvh] w-full overflow-hidden bg-[#050507] text-white"
-      >
-        {children}
-      </div>
-    );
-  }
+    setup();
+    const mutation = new MutationObserver(() => setup());
+    mutation.observe(main, { childList: true, subtree: true });
+    return () => { mutation.disconnect(); observer?.disconnect(); };
+  }, [reduceMotion]);
 
   return (
     <div
       data-testid="app-shell"
-      data-immersive="false"
+      data-immersive="false" data-active-section={section}
       data-theme={activeTheme}
       data-surface-theme={resolvedSurfaceTheme}
       className="ios-frequency-aura h-[100dvh] w-full overflow-hidden text-white flex flex-col lg:flex-row"
@@ -264,11 +224,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                   transition={IOS_SPRING_RELEASE}
                   onClick={() => {
                     triggerHaptic(10); playSoftTickSound();
-                    if (item.id === 'immersive') {
-                      enterImmersive();
-                    } else {
-                      setSection(item.id);
-                    }
+                    setSection(item.id);
                   }}
                   aria-current={active ? 'page' : undefined}
                   className={`relative flex w-full min-h-[44px] items-center gap-3 rounded-[11px] px-3 py-2 text-[15px] font-medium cursor-pointer theme-morph ${
@@ -449,7 +405,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
         <div className="grid grid-cols-5 h-[50px] items-center pt-1">
           {MOBILE_PRIMARY_TABS.map((item) => {
             const Icon = item.icon;
-            const active = item.id === 'immersive' ? isImmersive : !isImmersive && section === item.id;
+            const active = section === item.id;
             return (
               <motion.button
                 key={item.id}
@@ -459,11 +415,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                 onClick={() => {
                   triggerHaptic(10); playSoftTickSound();
                   setMoreOpen(false);
-                  if (item.id === 'immersive') {
-                    enterImmersive();
-                  } else {
-                    setSection(item.id);
-                  }
+                  setSection(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
                 className="relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 cursor-pointer theme-morph"
