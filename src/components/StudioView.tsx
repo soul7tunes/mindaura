@@ -646,7 +646,7 @@ export const StudioView: React.FC = () => {
                   }}
                   className={`inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 rounded-[10px] px-3.5 py-2 ios-caption font-medium cursor-pointer theme-morph ${
                     active
-                      ? 'bg-white/[0.11] text-white specular-sheen'
+                      ? 'selected-glass-tint text-white specular-sheen'
                       : 'bg-[var(--ios-bg-tertiary)] text-white/75 hover:bg-[#272730]'
                   }`}
                 >

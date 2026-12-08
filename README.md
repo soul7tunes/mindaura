@@ -1,4 +1,4 @@
-# MindAura — Brainwave Studio
+# MindAura
 
 **Tagline:** Your Mind. Your Rhythm.
 

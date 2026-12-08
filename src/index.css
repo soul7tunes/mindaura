@@ -576,3 +576,7 @@
 }
 [data-surface-theme="pearl-light"] input,
 [data-surface-theme="pearl-light"] select { color-scheme: light; }
+
+/* Pearl: semantic status text contrast */
+[data-surface-theme="pearl-light"] [class*="text-[#30D158]"] { color: #1F7A38; }
+[data-surface-theme="pearl-light"] [class*="text-[#FF453A]"] { color: var(--ios-red); }

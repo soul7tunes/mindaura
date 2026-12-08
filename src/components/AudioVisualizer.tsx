@@ -571,7 +571,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
                   }}
                   className={`min-h-[44px] min-w-[44px] rounded-[9px] px-3 py-1 text-[12px] whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#34343D] text-white font-semibold specular-sheen'
+                      ? 'selected-glass-tint text-white font-semibold specular-sheen'
                       : 'text-white/60 font-medium hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >

@@ -15,7 +15,7 @@ export default defineConfig(() => {
         includeAssets: ['icon-source.png', 'icon-source-light.png', 'favicon-light.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'MindAura — Brainwave Studio',
+          name: 'MindAura',
           short_name: 'MindAura',
           description: 'Your Mind. Your Rhythm. Local-first Web Audio brainwave synthesizer, ambient mixer, and audio-reactive visualizer.',
           theme_color: '#060913',
