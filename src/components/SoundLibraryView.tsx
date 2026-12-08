@@ -80,9 +80,10 @@ export const SoundLibraryView: React.FC = () => {
 
                     <div className="flex shrink-0 items-center gap-2 sm:pl-3">
                       <IOSButton
-                        variant={isPreviewing ? 'primary' : 'secondary'}
+                        variant={isPreviewing ? 'tinted' : 'secondary'}
                         size="sm"
                         onClick={() => togglePreviewSound(sound.id)}
+                        className="min-w-[104px]"
                       >
                         <IOSPlayPauseIcon isPlaying={isPreviewing} size={14} />
                         <span>{isPreviewing ? 'Stop' : 'Preview'}</span>
@@ -94,6 +95,7 @@ export const SoundLibraryView: React.FC = () => {
                         aria-pressed={inMixer}
                         data-testid={`sound-toggle-${sound.id}`}
                         onClick={() => (existingLayer ? removeLayer(existingLayer.id) : addLayer(sound.id))}
+                        className="min-w-[92px]"
                       >
                         {inMixer ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                         <span>{inMixer ? 'In Mix' : 'Add'}</span>

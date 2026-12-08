@@ -97,7 +97,7 @@ export const NowPlayingMiniPlayer: React.FC = () => {
             </div>
             <div className="ios-caption text-white/60 truncate">
               {isSleepFading ? (
-                <span style={{ color: themeMeta.primary }}>
+                <span style={{ color: 'var(--env-accent-primary)' }}>
                   Sleep Fade · {sleepFadeSecondsLeft}s
                 </span>
               ) : (
@@ -235,7 +235,7 @@ export const NowPlayingMiniPlayer: React.FC = () => {
                 max={100}
                 step={1}
                 onChange={(pct) => setMasterVolume(pct / 100)}
-                accentColor={themeMeta.primary}
+                accentColor={'var(--env-accent-primary)'}
               />
             </motion.div>
           </motion.div>

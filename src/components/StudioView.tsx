@@ -145,7 +145,7 @@ export const StudioView: React.FC = () => {
           <IOSLargeTitleHeader
             title="Studio"
             eyebrow={themeMeta.label}
-            eyebrowColor={themeMeta.primary}
+            eyebrowColor={'var(--env-accent-primary)'}
             rightAccessory={
               <>
                 <IOSButton variant="tinted" size="sm" onClick={enterImmersive}>
@@ -176,7 +176,7 @@ export const StudioView: React.FC = () => {
 
         {settings.showHeadphoneNotice && method === 'binaural' && (
           <div className="relative z-10 ios-card flex items-center gap-3 py-3">
-            <Headphones className="h-[18px] w-[18px] shrink-0 theme-morph" style={{ color: themeMeta.primary }} />
+            <Headphones className="h-[18px] w-[18px] shrink-0 theme-morph" style={{ color: 'var(--env-accent-primary)' }} />
             <p className="ios-caption text-white/75">
               Stereo headphones deliver separated Left ({binaural.leftFrequency.toFixed(1)} Hz) & Right ({binaural.rightFrequency.toFixed(1)} Hz) carriers. Tap any parameter row below to expand its slider.
             </p>
@@ -253,7 +253,7 @@ export const StudioView: React.FC = () => {
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-black/35 theme-morph"
-                  style={{ color: themeMeta.primary }}
+                  style={{ color: 'var(--env-accent-primary)' }}
                 >
                   <ChevronDown className="h-4 w-4" />
                 </span>
@@ -650,7 +650,7 @@ export const StudioView: React.FC = () => {
                       : 'bg-[var(--ios-bg-tertiary)] text-white/75 hover:bg-[#272730]'
                   }`}
                 >
-                  <Plus className="h-3.5 w-3.5" style={active ? { color: themeMeta.primary } : undefined} />
+                  <Plus className="h-3.5 w-3.5" style={active ? { color: 'var(--env-accent-primary)' } : undefined} />
                   <span>{sound.name}</span>
                 </motion.button>
               );

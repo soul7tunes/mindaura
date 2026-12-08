@@ -9,9 +9,10 @@ import { IOSButton, IOSSegmentedControl, IOSToggle } from './ios/IOSSpringContro
 import { PWAInstallButton } from './PWAInstallButton';
 
 const THEME_MODE_OPTIONS: Array<{ id: ThemeMode; label: string }> = [
-  { id: 'system-dark', label: 'System Dark' },
-  { id: 'midnight-black', label: 'Midnight Black' },
-  { id: 'dynamic-frequency', label: 'Dynamic Frequency' },
+  { id: 'system-dark', label: 'Dark' },
+  { id: 'midnight-black', label: 'Midnight' },
+  { id: 'dynamic-frequency', label: 'Dynamic' },
+  { id: 'pearl-light', label: 'Pearl Light' },
 ];
 
 const INTENSITY_OPTIONS: Array<{ id: AnimationIntensity; label: string }> = [
@@ -69,11 +70,13 @@ export const SettingsView: React.FC = () => {
                     ? 'Midnight Black · OLED'
                     : settings.themeMode === 'dynamic-frequency'
                     ? `Dynamic · ${activeTheme.toUpperCase()}`
+                    : settings.themeMode === 'pearl-light'
+                    ? 'Pearl Light'
                     : 'System Dark'}
                 </span>
               </div>
               <p className="ios-caption text-white/60">
-                Choose System Dark, pure OLED Midnight Black, or Dynamic Frequency to smoothly cross-fade surfaces over 800ms.
+                Choose System Dark, pure OLED Midnight Black, Dynamic Frequency, or Pearl Light to smoothly cross-fade surfaces over 800ms.
               </p>
               <IOSSegmentedControl
                 ariaLabel="Theme"
@@ -131,7 +134,7 @@ export const SettingsView: React.FC = () => {
                 className="w-full min-h-[44px] rounded-[11px] bg-[var(--ios-bg-tertiary)] px-3.5 py-2.5 ios-body text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] focus:outline-none focus:ring-2 focus:ring-[var(--env-accent-primary)] theme-morph"
               >
                 {VISUALIZER_MODES.map((m) => (
-                  <option key={m.id} value={m.id} className="bg-[#121215] text-white">
+                  <option key={m.id} value={m.id} className="bg-[var(--ios-bg-secondary)] text-[var(--ios-label)]">
                     {m.label}
                   </option>
                 ))}

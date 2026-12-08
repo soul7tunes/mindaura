@@ -92,7 +92,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
       <div
         data-testid="immersive-shell"
         data-immersive="true"
-        className="relative min-h-screen w-full overflow-hidden bg-[#050507] text-white"
+        className="immersive-dark relative min-h-screen w-full overflow-hidden bg-[#050507] text-white"
       >
         {children}
       </div>
@@ -125,7 +125,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
             className="flex w-full min-h-[44px] items-center gap-3 rounded-[12px] p-2 text-left hover:bg-white/5 cursor-pointer"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_0_0_1px_rgba(255,255,255,0.05)]">
-              <Activity className="h-5 w-5 theme-morph" style={{ color: themeMeta.primary }} strokeWidth={2.1} />
+              <Activity className="h-5 w-5 theme-morph" style={{ color: 'var(--env-accent-primary)' }} strokeWidth={2.1} />
             </div>
             <div className="min-w-0">
               <div className="ios-headline text-white leading-tight">MindAura</div>
@@ -234,7 +234,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
         <div className="relative z-10 flex min-h-[48px] items-center justify-between px-4 pb-1.5 pointer-events-auto">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--ios-bg-tertiary)]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_0_0_1px_rgba(255,255,255,0.05)]">
-              <Activity className="h-4 w-4 theme-morph" style={{ color: themeMeta.primary }} strokeWidth={2.2} />
+              <Activity className="h-4 w-4 theme-morph" style={{ color: 'var(--env-accent-primary)' }} strokeWidth={2.2} />
             </div>
             <motion.span
               style={{ opacity: stickyTitleOpacity, y: stickyTitleY }}
@@ -317,7 +317,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                   }
                 }}
                 className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 cursor-pointer theme-morph"
-                style={{ color: active ? themeMeta.primary : 'rgba(235, 235, 245, 0.58)' }}
+                style={{ color: active ? 'var(--env-accent-primary)' : 'var(--ios-label-tertiary)' }}
               >
                 <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.75} />
                 <span className="text-[10px] font-medium leading-none">{item.label}</span>
@@ -334,7 +334,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
               setMoreOpen(true);
             }}
             className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 cursor-pointer theme-morph"
-            style={{ color: inMoreSection || moreOpen ? themeMeta.primary : 'rgba(235, 235, 245, 0.58)' }}
+            style={{ color: inMoreSection || moreOpen ? 'var(--env-accent-primary)' : 'var(--ios-label-tertiary)' }}
           >
             <MoreHorizontal className="h-[22px] w-[22px]" strokeWidth={inMoreSection ? 2.2 : 1.75} />
             <span className="text-[10px] font-medium leading-none">More</span>
@@ -366,13 +366,13 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                     <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
                     <span
                       className={`ios-body ${active ? 'font-semibold' : 'text-white'}`}
-                      style={active ? { color: themeMeta.primary } : undefined}
+                      style={active ? { color: 'var(--env-accent-primary)' } : undefined}
                     >
                       {item.label}
                     </span>
                   </span>
                   {active && (
-                    <span className="ios-caption font-semibold" style={{ color: themeMeta.primary }}>
+                    <span className="ios-caption font-semibold" style={{ color: 'var(--env-accent-primary)' }}>
                       Active
                     </span>
                   )}

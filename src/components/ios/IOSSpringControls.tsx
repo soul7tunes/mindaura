@@ -210,7 +210,7 @@ export function IOSSegmentedControl<T extends string>({
                 layoutId={`segmented-pill-${layoutGroupId}`}
                 transition={{ type: 'spring', stiffness: 320, damping: 22 }}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-[9px] bg-[#363640] specular-sheen"
+                className="segmented-pill absolute inset-0 rounded-[9px] specular-sheen"
               />
             )}
             <span className="relative z-10">{opt.label}</span>

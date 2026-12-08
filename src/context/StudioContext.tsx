@@ -220,7 +220,11 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (metaTheme) {
       metaTheme.setAttribute(
         'content',
-        settings.themeMode === 'midnight-black' ? '#000000' : THEME_META[activeTheme].metaThemeColor
+        settings.themeMode === 'midnight-black'
+          ? '#000000'
+          : settings.themeMode === 'pearl-light'
+          ? '#F4F2EE'
+          : THEME_META[activeTheme].metaThemeColor
       );
     }
     if (settings.reducedMotion) {

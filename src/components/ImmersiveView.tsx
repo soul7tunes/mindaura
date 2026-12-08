@@ -152,7 +152,7 @@ export const ImmersiveView: React.FC = () => {
         opacity: swipeOffsetY > 0 ? Math.max(0.45, 1 - swipeOffsetY / 260) : 1,
         transition: swipeOffsetY === 0 ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease' : 'none',
       }}
-      className="relative h-screen w-full overflow-hidden bg-[#040406] text-white select-none"
+      className="immersive-dark relative h-screen w-full overflow-hidden bg-[#040406] text-white select-none"
     >
       {/* Fullscreen Three.js 3D Audio-Reactive Sphere + Orbiting Particles */}
       <ImmersiveScene3D

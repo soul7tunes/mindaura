@@ -59,6 +59,7 @@ export const HomeView: React.FC = () => {
 
   return (
     <div className="space-y-7">
+      {/* UI v1.1 polish: reveal + glass selected states */}
       {/* iOS 26 Large Title Header with Scroll Scaling */}
       <IOSLargeTitleHeader
         title="MindAura"
@@ -77,12 +78,12 @@ export const HomeView: React.FC = () => {
       />
 
       {/* Primary Hero Session Card (Endel Monochrome + Active Frequency Accent) */}
-      <section className="ios-card space-y-5">
+      <section className="ios-card space-y-5 ma-reveal">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5 min-w-0">
             <div
               className="ios-caption uppercase tracking-wider theme-morph"
-              style={{ color: themeMeta.primary }}
+              style={{ color: 'var(--env-accent-primary)' }}
             >
               Active Brainwave Studio · {activeBand.toUpperCase()}
             </div>
@@ -128,7 +129,7 @@ export const HomeView: React.FC = () => {
       </section>
 
       {/* Brainwave Rhythm Cards — Monochrome Unselected, Contrast-Graded Active Accent */}
-      <section className="space-y-2.5">
+      <section className="space-y-2.5 ma-reveal ma-reveal-1">
         <div className="flex items-center justify-between px-1">
           <h2 className="ios-headline text-white">Brainwave Rhythms</h2>
           <span className="ios-caption text-white/60">Tap a rhythm to morph theme & load</span>
@@ -138,11 +139,7 @@ export const HomeView: React.FC = () => {
           {BRAINWAVE_BANDS.map((band) => {
             const isSelected = activeBand === band.id;
             const meta = THEME_META[band.id];
-            const cardTextColor = isSelected
-              ? activeTheme === band.id
-                ? 'var(--env-on-accent)'
-                : meta.onAccent
-              : '#FFFFFF';
+            const cardTextColor = 'var(--ios-label)';
 
             return (
               <motion.button
@@ -154,12 +151,12 @@ export const HomeView: React.FC = () => {
                 transition={IOS_SPRING_RELEASE}
                 onClick={() => handleBandTap(band.id, band.defaultPresetId)}
                 className={`ios-card min-h-[44px] flex flex-col justify-between gap-3 text-left cursor-pointer theme-morph ${
-                  isSelected ? 'contrast-on-accent specular-sheen' : 'hover:bg-[#191920]'
+                  isSelected ? 'selected-glass-tint specular-sheen' : 'hover:bg-[#191920]'
                 }`}
                 style={
                   isSelected
                     ? {
-                        backgroundColor: meta.primary,
+                        boxShadow: `inset 0 0 0 1.5px ${meta.primary}, inset 0 1px 0 rgba(255,255,255,0.14)`,
                         color: cardTextColor,
                       }
                     : undefined
@@ -171,11 +168,18 @@ export const HomeView: React.FC = () => {
                       className="ios-headline"
                       style={{ color: cardTextColor }}
                     >
-                      {band.name}
+                      <span className="inline-flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="h-2 w-2 shrink-0 rounded-full theme-morph"
+                          style={{ backgroundColor: meta.primary, opacity: isSelected ? 1 : 0.35 }}
+                        />
+                        {band.name}
+                      </span>
                     </div>
                     <div
                       className="font-mono-ios text-[13px] font-semibold mt-0.5 whitespace-nowrap"
-                      style={{ color: isSelected ? cardTextColor : 'rgba(255, 255, 255, 0.78)' }}
+                      style={{ color: isSelected ? cardTextColor : 'var(--ios-label-secondary)' }}
                     >
                       {band.rangeLabel}
                     </div>
@@ -185,7 +189,7 @@ export const HomeView: React.FC = () => {
 
                 <p
                   className="ios-caption line-clamp-3 leading-[17px]"
-                  style={{ color: isSelected ? cardTextColor : 'rgba(235, 235, 245, 0.72)' }}
+                  style={{ color: 'var(--ios-label-secondary)' }}
                 >
                   {band.summary}
                 </p>
@@ -193,8 +197,8 @@ export const HomeView: React.FC = () => {
                 <div
                   className="flex items-center justify-between pt-2 border-t ios-caption"
                   style={{
-                    borderColor: isSelected ? 'rgba(128, 128, 128, 0.28)' : 'rgba(255, 255, 255, 0.1)',
-                    color: isSelected ? cardTextColor : 'rgba(235, 235, 245, 0.65)',
+                    borderColor: 'var(--ios-separator)',
+                    color: 'var(--ios-label-secondary)',
                   }}
                 >
                   <span className="truncate font-medium">{band.themeLabel}</span>
@@ -207,7 +211,7 @@ export const HomeView: React.FC = () => {
       </section>
 
       {/* Two-Column iOS Grouped Lists: Popular Presets + Sound Library Preview */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 ma-reveal ma-reveal-2">
         {/* Popular Presets */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between px-1">
@@ -241,7 +245,7 @@ export const HomeView: React.FC = () => {
                           style={{
                             backgroundColor: isPresetActive
                               ? themeMeta.primary
-                              : 'rgba(255, 255, 255, 0.35)',
+                              : 'var(--ios-label-tertiary)',
                           }}
                         />
                         <span className="ios-headline text-white truncate">{preset.name}</span>

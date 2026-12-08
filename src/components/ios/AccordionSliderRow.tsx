@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useId, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, RotateCcw } from 'lucide-react';
+import { ChevronDown, Minus, Plus, RotateCcw } from 'lucide-react';
 import { triggerHaptic } from '../../utils/haptics';
 import { IOS_SPRING_RELEASE, IOS_TAP_GESTURE, IOSSlider } from './IOSSpringControls';
 
@@ -140,7 +140,7 @@ export const AccordionSliderRow: React.FC<AccordionSliderRowProps> = ({
       data-testid={testId ? `${testId}-row` : undefined}
       data-accordion-open={isOpen ? 'true' : 'false'}
       className={`rounded-[12px] theme-morph ${
-        isOpen ? 'bg-[#1D1D22]' : 'hover:bg-white/[0.03]'
+        isOpen ? 'bg-[var(--ios-bg-tertiary)]/60' : 'hover:bg-white/[0.03]'
       } ${className}`}
     >
       {/* Closed / Header Row: Label, optional toggle, current value, Chevron */}
@@ -175,7 +175,7 @@ export const AccordionSliderRow: React.FC<AccordionSliderRowProps> = ({
             <span
               data-testid={testId ? `${testId}-value` : undefined}
               className="font-mono-ios text-[15px] font-semibold tabular-nums theme-morph"
-              style={{ color: isOpen ? accentColor : 'rgba(255, 255, 255, 0.88)' }}
+              style={{ color: isOpen ? accentColor : 'var(--ios-label)' }}
             >
               {formattedValue}
             </span>
@@ -222,45 +222,66 @@ export const AccordionSliderRow: React.FC<AccordionSliderRowProps> = ({
               className="px-3.5 pb-3.5 pt-1 border-t border-white/10 space-y-2"
             >
               <div className="flex items-center justify-between gap-2 pt-1.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="ios-caption text-white/55">Value</span>
-                  <span className="font-mono-ios text-[14px] font-semibold tabular-nums text-white">
-                    {formattedValue}
-                  </span>
-                  <motion.button
-                    type="button"
-                    data-testid={testId ? `${testId}-reset` : undefined}
-                    aria-label={`Reset ${label} to ${formattedDefault}`}
-                    title={`Reset to ${formattedDefault}`}
-                    whileTap={IOS_TAP_GESTURE}
-                    transition={IOS_SPRING_RELEASE}
-                    onClick={() => {
-                      triggerHaptic(10);
-                      onChange(defaultValue);
-                    }}
-                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[9px] px-3 py-1 ios-caption font-semibold cursor-pointer theme-morph ${
-                      isAtDefault
-                        ? 'bg-white/[0.06] text-white/55 hover:bg-white/[0.1] hover:text-white'
-                        : 'contrast-on-accent'
-                    }`}
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Reset</span>
-                  </motion.button>
-                </div>
-
+                <span className="ios-caption text-white/55">Value</span>
+                <span className="font-mono-ios text-[14px] font-semibold tabular-nums text-white">
+                  {formattedValue}
+                </span>
                 {expandedExtraAction && <div className="shrink-0">{expandedExtraAction}</div>}
               </div>
 
-              <IOSSlider
-                ariaLabel={label}
-                value={value}
-                min={min}
-                max={max}
-                step={step}
-                onChange={onChange}
-                accentColor={accentColor}
-              />
+              {/* One clean line: - | slider | + | reset (reset space reserved) */}
+              <div className="flex items-center gap-1.5">
+                <motion.button
+                  type="button"
+                  aria-label={`Decrease ${label}`}
+                  whileTap={IOS_TAP_GESTURE}
+                  transition={IOS_SPRING_RELEASE}
+                  onClick={() => { triggerHaptic(10); onChange(Math.max(min, value - step)); }}
+                  className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[10px] bg-white/[0.07] text-white cursor-pointer"
+                >
+                  <Minus className="h-4 w-4" strokeWidth={2.4} />
+                </motion.button>
+                <div className="min-w-0 flex-1">
+                  <IOSSlider
+                    ariaLabel={label}
+                    value={value}
+                    min={min}
+                    max={max}
+                    step={step}
+                    onChange={onChange}
+                    accentColor={accentColor}
+                  />
+                </div>
+                <motion.button
+                  type="button"
+                  aria-label={`Increase ${label}`}
+                  whileTap={IOS_TAP_GESTURE}
+                  transition={IOS_SPRING_RELEASE}
+                  onClick={() => { triggerHaptic(10); onChange(Math.min(max, value + step)); }}
+                  className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[10px] bg-white/[0.07] text-white cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" strokeWidth={2.4} />
+                </motion.button>
+                <motion.button
+                  type="button"
+                  data-testid={testId ? `${testId}-reset` : undefined}
+                  aria-label={`Reset ${label} to ${formattedDefault}`}
+                  aria-hidden={isAtDefault}
+                  tabIndex={isAtDefault ? -1 : 0}
+                  title={`Reset to ${formattedDefault}`}
+                  whileTap={IOS_TAP_GESTURE}
+                  transition={IOS_SPRING_RELEASE}
+                  onClick={() => {
+                    triggerHaptic(10);
+                    onChange(defaultValue);
+                  }}
+                  className={`inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[10px] cursor-pointer theme-morph contrast-on-accent ${
+                    isAtDefault ? 'invisible pointer-events-none' : ''
+                  }`}
+                >
+                  <RotateCcw className="h-4 w-4" strokeWidth={2.2} />
+                </motion.button>
+              </div>
             </motion.div>
           </motion.div>
         )}

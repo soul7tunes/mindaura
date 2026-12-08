@@ -20,7 +20,7 @@ export const ScienceCenterView: React.FC = () => {
 
       {/* Explicit Non-Medical Disclaimer */}
       <div className="ios-card shadow-[inset_0_1px_0_rgba(255,159,10,0.22),inset_0_0_0_1px_rgba(255,159,10,0.16)] flex items-start gap-3">
-        <AlertTriangle className="h-5 w-5 text-[#FF9F0A] shrink-0 mt-0.5" />
+        <AlertTriangle className="h-5 w-5 text-[var(--ios-orange)] shrink-0 mt-0.5" />
         <p className="ios-subhead text-white/85">
           <strong>Educational Acoustic Tool:</strong> MindAura generates synthesized audio tones and ambient masking soundscapes. It is not a medical device, does not measure EEG activity, and makes no diagnostic or therapeutic claims.
         </p>
@@ -42,7 +42,7 @@ export const ScienceCenterView: React.FC = () => {
                     triggerHaptic(10);
                     setOpenId(isOpen ? '' : sec.id);
                   }}
-                  className="flex w-full min-h-[54px] items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-white/[0.04] cursor-pointer"
+                  className={`flex w-full min-h-[54px] items-center justify-between gap-3 px-4 py-3.5 text-left cursor-pointer rounded-[12px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--env-accent-primary)] theme-morph ${isOpen ? 'selected-glass-tint' : 'hover:bg-white/[0.04]'}`}
                 >
                   <div className="min-w-0">
                     <div className="ios-caption text-[var(--env-accent-primary)] font-semibold theme-morph">

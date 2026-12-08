@@ -334,7 +334,7 @@ export const ScrollWheelNumber: React.FC<ScrollWheelNumberProps> = ({
       title={`${label} — scroll wheel or drag up/down to adjust`}
       className={`relative inline-flex items-center justify-center select-none touch-none cursor-ns-resize theme-morph ${sizeClass} ${
         isActive
-          ? 'bg-[#26262F] text-white specular-sheen ring-2 ring-[var(--env-accent-primary)]'
+          ? 'selected-glass-tint text-white specular-sheen ring-2 ring-[var(--env-accent-primary)]'
           : 'bg-[var(--ios-bg-tertiary)] text-white specular-sheen hover:bg-[#272730]'
       } ${className}`}
     >
@@ -374,7 +374,7 @@ export const ScrollWheelNumber: React.FC<ScrollWheelNumberProps> = ({
               setIsTyping(false);
             }
           }}
-          className="w-20 bg-transparent text-center font-mono-ios text-white focus:outline-none"
+          className="w-20 min-w-[5rem] bg-transparent text-center font-mono-ios text-[16px] text-white focus:outline-none"
         />
       ) : (
         <motion.div

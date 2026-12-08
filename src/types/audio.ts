@@ -102,7 +102,7 @@ export interface SessionRecord {
   completed: boolean;
 }
 
-export type ThemeMode = 'system-dark' | 'midnight-black' | 'dynamic-frequency';
+export type ThemeMode = 'system-dark' | 'midnight-black' | 'dynamic-frequency' | 'pearl-light';
 
 export interface AppSettings {
   themeMode: ThemeMode;

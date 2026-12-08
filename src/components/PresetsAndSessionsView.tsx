@@ -81,7 +81,7 @@ export const PresetsView: React.FC = () => {
                   style={{
                     backgroundColor: isBandActive
                       ? 'var(--env-accent-primary)'
-                      : 'rgba(255, 255, 255, 0.35)',
+                      : 'var(--ios-label-tertiary)',
                   }}
                 />
                 <h3 className="ios-headline text-white">{preset.name}</h3>
@@ -149,7 +149,7 @@ export const PresetsView: React.FC = () => {
                     deleteCustomPreset(preset.id);
                   }}
                   aria-label={`Delete ${preset.name}`}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] text-[#FF453A] hover:bg-[#FF453A]/15 specular-sheen cursor-pointer"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] text-[var(--ios-red)] hover:bg-[#FF453A]/15 specular-sheen cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                 </motion.button>
@@ -226,7 +226,7 @@ export const PresetsView: React.FC = () => {
             onChange={(e) => setNewDesc(e.target.value)}
             placeholder="Description (optional)"
             maxLength={120}
-            className="w-full min-h-[44px] rounded-[10px] bg-[var(--ios-bg-tertiary)] px-3.5 py-3 ios-subhead text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_0_0_0_1px_rgba(255,255,255,0.06)] focus:outline-none focus:ring-2 focus:ring-[var(--env-accent-primary)]"
+            className="w-full min-h-[44px] rounded-[10px] bg-[var(--ios-bg-tertiary)] px-3.5 py-3 ios-body text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_0_0_0_1px_rgba(255,255,255,0.06)] focus:outline-none focus:ring-2 focus:ring-[var(--env-accent-primary)]"
           />
           <IOSButton type="submit" variant="primary" fullWidth>
             Save Preset
@@ -274,7 +274,7 @@ export const SessionsView: React.FC = () => {
             {[5, 10, 15, 20, 30, 45, 60].map((mins) => (
               <IOSButton
                 key={mins}
-                variant={durationMinutes === mins ? 'primary' : 'secondary'}
+                variant={durationMinutes === mins ? 'tinted' : 'secondary'}
                 size="sm"
                 onClick={() => setDurationMinutes(mins)}
               >
