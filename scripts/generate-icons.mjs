@@ -7,31 +7,43 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const SRC = 'assets/icon-source.png'; // Naya Logo 1 Navy M (dark)
 const SRC_LIGHT = 'assets/icon-source-light.png'; // Naya Logo 4 Pearl Teal (light)
-const NAVY = '#01061F';
+const SYMBOL_SRC = 'assets/symbol-source.png'; // transparent M + pearl
+const NAVY = '#01061F'; // sampled from Logo 1 edge
+const PEARL = '#E9DEC9'; // sampled from Logo 4 edge (seamless, not white)
 const PNG_OPTS = { palette: true, quality: 92, compressionLevel: 9, effort: 10 };
-const png = (size) => sharp(SRC).resize(size, size).png(PNG_OPTS);
-const pngLight = (size) => sharp(SRC_LIGHT).resize(size, size).png(PNG_OPTS);
 
-// Maskable: safe-zone padding (icon at 80%) on matching dark navy.
-async function maskable(size) {
-  const inner = Math.round(size * 0.8);
-  const icon = await png(inner).toBuffer();
+// v1.2.3 white-sides fix: masters are a squircle on a WHITE canvas, so
+// resizing them directly put white corners/sides in the installed icon.
+// Installed icons are now full-bleed like Telegram/Firefox: solid brand
+// background edge-to-edge + transparent M symbol centred on top.
+async function onBackground(size, background, symbolScale) {
+  const width = Math.round(size * symbolScale);
+  const symbol = await sharp(SYMBOL_SRC).resize({ width }).png().toBuffer();
+  return sharp({ create: { width: size, height: size, channels: 4, background } })
+    .composite([{ input: symbol, gravity: 'centre' }]).png(PNG_OPTS);
+}
+// Adaptive foreground: transparent, symbol ~56dp of the 108dp canvas so it
+// sits inside the 72dp safe zone yet fills the visible launcher area.
+async function adaptiveForeground(size) {
+  const width = Math.round(size * (56 / 108));
+  const symbol = await sharp(SYMBOL_SRC).resize({ width }).png().toBuffer();
   return sharp({
-    create: { width: size, height: size, channels: 4, background: NAVY },
-  }).composite([{ input: icon, gravity: 'centre' }]).png(PNG_OPTS);
+    create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  }).composite([{ input: symbol, gravity: 'centre' }]).png(PNG_OPTS);
 }
 
-await png(192).toFile('public/pwa-192x192.png');
-await png(512).toFile('public/pwa-512x512.png');
-await (await maskable(512)).toFile('public/pwa-maskable-512x512.png');
-await png(180).toFile('public/apple-touch-icon.png');
-await pngLight(192).toFile('public/favicon-light.png');
+await (await onBackground(192, NAVY, 0.74)).toFile('public/pwa-192x192.png');
+await (await onBackground(512, NAVY, 0.74)).toFile('public/pwa-512x512.png');
+// Maskable: symbol inside the 80% safe circle, navy padding (never white).
+await (await onBackground(512, NAVY, 0.58)).toFile('public/pwa-maskable-512x512.png');
+await (await onBackground(180, NAVY, 0.74)).toFile('public/apple-touch-icon.png');
+await (await onBackground(192, PEARL, 0.74)).toFile('public/favicon-light.png');
 // Favicons: SYMBOL ONLY (M + pearl, transparent, no box/squircle) —
 // user order v1.1.5, Infinall-style tab icon. Dark tab = plain symbol;
 // light tab = same symbol with subtle dark outline (symbol-source-light)
 // so pearl/cyan stay readable on a white tab bar.
 // Versioned filenames (v115) bust stubborn browser favicon caches.
-const SYMBOL = 'assets/symbol-source.png';
+const SYMBOL = SYMBOL_SRC;
 const SYMBOL_LIGHT = 'assets/symbol-source-light.png';
 const favicon = (src, size) =>
   sharp(src)
@@ -79,12 +91,14 @@ const densities = {
   xxxhdpi: { launcher: 192, foreground: 432 },
 };
 for (const [density, sizes] of Object.entries(densities)) {
-  for (const [prefix, make] of [['mipmap', pngLight], ['mipmap-night', png]]) {
+  // default (light) = pearl background, night (dark) = navy background;
+  // adaptive background colour XML matches these exactly.
+  for (const [prefix, bg] of [['mipmap', PEARL], ['mipmap-night', NAVY]]) {
     const dir = `android/app/src/main/res/${prefix}-${density}`;
     await mkdir(dir, { recursive: true });
-    await make(sizes.launcher).toFile(`${dir}/ic_launcher.png`);
-    await make(sizes.launcher).toFile(`${dir}/ic_launcher_round.png`);
-    await make(sizes.foreground).toFile(`${dir}/ic_launcher_foreground.png`);
+    await (await onBackground(sizes.launcher, bg, 0.74)).toFile(`${dir}/ic_launcher.png`);
+    await (await onBackground(sizes.launcher, bg, 0.74)).toFile(`${dir}/ic_launcher_round.png`);
+    await (await adaptiveForeground(sizes.foreground)).toFile(`${dir}/ic_launcher_foreground.png`);
   }
 }
 
@@ -105,7 +119,7 @@ for (const [folder, [w, h]] of Object.entries(splashes)) {
   const dir = `android/app/src/main/res/${folder}`;
   await mkdir(dir, { recursive: true });
   const iconSize = Math.floor(Math.min(w, h) / 2);
-  const icon = await png(iconSize).toBuffer();
+  const icon = await sharp(SYMBOL_SRC).resize({ width: iconSize }).png().toBuffer();
   await sharp({ create: { width: w, height: h, channels: 4, background: NAVY } })
     .composite([{ input: icon, gravity: 'centre' }])
     .png(PNG_OPTS)
