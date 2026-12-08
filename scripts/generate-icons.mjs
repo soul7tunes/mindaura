@@ -1,12 +1,12 @@
 // Regenerates all PNG icons/splash screens from assets/icon-source.png
-// (Icon 13 "Sapphire Crystal", cropped edge-to-edge to the squircle).
+// (Naya Logo 1 "Navy M" (dark) + Logo 4 "Pearl Teal" (light), cropped edge-to-edge).
 // CI runs this before building the APK; the same PNGs are committed for
 // the Cloudflare website build.
 import sharp from 'sharp';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
-const SRC = 'assets/icon-source.png'; // Icon 13 Sapphire Crystal (dark)
-const SRC_LIGHT = 'assets/icon-source-light.png'; // Icon 15 Champagne Pearl (light)
+const SRC = 'assets/icon-source.png'; // Naya Logo 1 Navy M (dark)
+const SRC_LIGHT = 'assets/icon-source-light.png'; // Naya Logo 4 Pearl Teal (light)
 const NAVY = '#01061F';
 const PNG_OPTS = { palette: true, quality: 92, compressionLevel: 9, effort: 10 };
 const png = (size) => sharp(SRC).resize(size, size).png(PNG_OPTS);
@@ -26,14 +26,47 @@ await png(512).toFile('public/pwa-512x512.png');
 await (await maskable(512)).toFile('public/pwa-maskable-512x512.png');
 await png(180).toFile('public/apple-touch-icon.png');
 await pngLight(192).toFile('public/favicon-light.png');
-// Exact-size favicons (browser tabs / bookmarks): dark + light variants.
-await png(32).toFile('public/favicon-32x32.png');
-await png(48).toFile('public/favicon-48x48.png');
-await pngLight(32).toFile('public/favicon-light-32x32.png');
-await pngLight(48).toFile('public/favicon-light-48x48.png');
+// Favicons: tighter centre crop (680/1024) so wave+pearl stay bold at
+// 16-32px tab size (full icon turned to grey noise); slight sharpen.
+// Versioned filenames (v114) bust stubborn browser favicon caches.
+const favicon = (src, size) =>
+  sharp(src)
+    .extract({ left: 172, top: 172, width: 680, height: 680 })
+    .resize(size, size)
+    .sharpen({ sigma: 0.6 })
+    .png(PNG_OPTS);
+for (const size of [16, 32, 48]) {
+  await favicon(SRC, size).toFile(`public/favicon-v114-${size}x${size}.png`);
+  await favicon(SRC_LIGHT, size).toFile(`public/favicon-light-v114-${size}x${size}.png`);
+}
+// favicon.ico (16+32+48 PNG frames) for clients that request /favicon.ico.
+{
+  const frames = [];
+  for (const size of [16, 32, 48]) frames.push({ size, buf: await favicon(SRC, size).toBuffer() });
+  const header = Buffer.alloc(6 + frames.length * 16);
+  header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(frames.length, 4);
+  let offset = header.length;
+  frames.forEach(({ size, buf }, i) => {
+    const e = 6 + i * 16;
+    header[e] = size; header[e + 1] = size;
+    header.writeUInt16LE(1, e + 4); header.writeUInt16LE(32, e + 6);
+    header.writeUInt32LE(buf.length, e + 8); header.writeUInt32LE(offset, e + 12);
+    offset += buf.length;
+  });
+  await writeFile('public/favicon.ico', Buffer.concat([header, ...frames.map((f) => f.buf)]));
+}
+// In-app sidebar/header logo: 96px (40px display, retina) theme pair,
+// gentler 800 crop so the squircle reads premium at logo size.
+for (const [src, name] of [[SRC, 'logo-dark-v114.png'], [SRC_LIGHT, 'logo-light-v114.png']]) {
+  await sharp(src)
+    .extract({ left: 112, top: 112, width: 800, height: 800 })
+    .resize(96, 96)
+    .png(PNG_OPTS)
+    .toFile(`public/${name}`);
+}
 
-// Android launcher follows system theme: default (light) = Champagne Pearl,
-// night (dark) = Sapphire Crystal via mipmap-night-* resources.
+// Android launcher follows system theme: default (light) = Pearl Teal,
+// night (dark) = Navy M via mipmap-night-* resources.
 // Legacy launcher icons are 48dp; adaptive-icon foregrounds are 108dp.
 const densities = {
   mdpi: { launcher: 48, foreground: 108 },
@@ -75,4 +108,4 @@ for (const [folder, [w, h]] of Object.entries(splashes)) {
     .png(PNG_OPTS)
     .toFile(`${dir}/splash.png`);
 }
-console.log('Icons and splash screens generated from assets/icon-source.png (Sapphire Crystal)');
+console.log('Icons and splash screens generated from assets/icon-source.png (Navy M)');

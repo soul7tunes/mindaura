@@ -19,3 +19,12 @@
 
 /manifest.webmanifest
   Cache-Control: no-cache
+
+/favicon.ico
+  Cache-Control: no-cache
+
+/favicon*.png
+  Cache-Control: no-cache
+
+/logo-*.png
+  Cache-Control: public, max-age=86400

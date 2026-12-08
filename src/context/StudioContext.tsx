@@ -249,11 +249,11 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           : THEME_META[activeTheme].metaThemeColor
       );
     }
-    // Favicon follows the system theme: Sapphire Crystal (dark) /
-    // Champagne Pearl (light).
+    // Favicon follows the system theme: Navy M (dark) /
+    // Pearl Teal (light).
     const favicon = document.querySelector<HTMLLinkElement>('link#app-favicon');
     if (favicon) {
-      favicon.href = systemPrefersDark ? '/favicon-48x48.png' : '/favicon-light-48x48.png';
+      favicon.href = systemPrefersDark ? '/favicon-v114-48x48.png' : '/favicon-light-v114-48x48.png';
     }
     if (settings.reducedMotion) {
       document.documentElement.classList.add('reduced-motion');

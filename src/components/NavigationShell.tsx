@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import {
-  Activity,
   AudioWaveform,
   BookOpen,
   Clock,
@@ -84,6 +83,8 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
   const stickyTitleY = useTransform(scrollY, [24, 60], [6, 0]);
 
   const isPlaying = status === 'playing';
+  const logoSrc =
+    resolvedSurfaceTheme === 'pearl-light' ? '/logo-light-v114.png' : '/logo-dark-v114.png';
   const themeMeta = THEME_META[activeTheme];
   const inMoreSection = MOBILE_MORE_TABS.some((item) => item.id === section);
 
@@ -124,9 +125,13 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
             }}
             className="flex w-full min-h-[44px] items-center gap-3 rounded-[12px] p-2 text-left hover:bg-white/5 cursor-pointer"
           >
-            <div className="ma-logo-tile flex h-10 w-10 items-center justify-center rounded-[12px]">
-              <Activity className="h-5 w-5 theme-morph" strokeWidth={2.1} />
-            </div>
+            <img
+              src={logoSrc}
+              alt=""
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 rounded-[12px] object-cover shadow-[0_4px_14px_rgba(2,32,71,0.35)] ring-1 ring-white/25"
+            />
             <div className="min-w-0">
               <div className="ios-headline text-white leading-tight">MindAura</div>
               <div className="ios-caption text-white/55 truncate">Your Mind · Your Rhythm</div>
@@ -233,9 +238,13 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
         />
         <div className="relative z-10 flex min-h-[48px] items-center justify-between px-4 pb-1.5 pointer-events-auto">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="ma-logo-tile flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]">
-              <Activity className="h-4 w-4 theme-morph" strokeWidth={2.2} />
-            </div>
+            <img
+              src={logoSrc}
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0 rounded-[10px] object-cover shadow-[0_3px_10px_rgba(2,32,71,0.35)] ring-1 ring-white/25"
+            />
             <motion.span
               style={{ opacity: stickyTitleOpacity, y: stickyTitleY }}
               className="ios-headline text-white truncate"
