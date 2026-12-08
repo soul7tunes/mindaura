@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import {
   AudioWaveform,
   BookOpen,
@@ -16,7 +16,8 @@ import { useStudio } from '../context/StudioContext';
 import { THEME_META } from '../data/brainwaves';
 import type { AppSection } from '../types/audio';
 import { formatDuration } from '../utils/audioMath';
-import { triggerHaptic } from '../utils/haptics';
+import { playSoftTickSound, triggerHaptic } from '../utils/haptics';
+import { PremiumIcon } from './PremiumIcon';
 import {
   IOSBottomSheet,
   IOSButton,
@@ -86,6 +87,19 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
   const headerGlassOpacity = useTransform(scrollY, [8, 52], [0, 1]);
   const stickyTitleOpacity = useTransform(scrollY, [24, 60], [0, 1]);
   const stickyTitleY = useTransform(scrollY, [24, 60], [6, 0]);
+  const [dockShrunk, setDockShrunk] = useState(false);
+  const lastScrollY = useRef(0);
+  const dockTimer = useRef<number | null>(null);
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const delta = y - lastScrollY.current;
+    if (Math.abs(delta) > 6) {
+      // Shrink while scrolling down, expand on scroll up or when stopped.
+      setDockShrunk(delta > 0 && y > 80);
+      lastScrollY.current = y;
+    }
+    if (dockTimer.current) window.clearTimeout(dockTimer.current);
+    dockTimer.current = window.setTimeout(() => setDockShrunk(false), 900);
+  });
 
   const isPlaying = status === 'playing';
   const logoSrc =
@@ -119,32 +133,73 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
     const setup = () => {
       const sections = Array.from(main.querySelectorAll<HTMLElement>('section'));
       if (!sections.length) return false;
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              const heading = entry.target.querySelector('h2');
-              const label = heading?.textContent?.trim();
-              if (label) setSpyLabel(label);
+      if (!observer) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting && entry.target.isConnected) {
+                const heading = entry.target.querySelector('h2');
+                const label = heading?.textContent?.trim();
+                if (label) setSpyLabel(label);
+              }
             }
-          }
-        },
-        { root: main, rootMargin: '-25% 0px -60% 0px', threshold: 0 },
-      );
-      sections.forEach((el) => { observer?.observe(el); });
+          },
+          { root: main, rootMargin: '-25% 0px -60% 0px', threshold: 0 },
+        );
+      }
+      sections.forEach((el) => {
+        if (!el.dataset.spyObserved) { el.dataset.spyObserved = '1'; observer?.observe(el); }
+      });
       return true;
     };
     // Lazy views mount after a tick; retry briefly until sections exist.
     let tries = 0;
     const timer = window.setInterval(() => {
       tries += 1;
-      if (setup() || tries > 20) window.clearInterval(timer);
+      setup();
+      if (tries > 20) window.clearInterval(timer);
     }, 150);
     return () => {
       window.clearInterval(timer);
       observer?.disconnect();
     };
   }, [section, isImmersive]);
+
+  // Scroll-driven reveal: cards/sections fade-up as they enter the viewport.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: section change must re-observe the new view
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || isImmersive || reduceMotion) return;
+    let observer: IntersectionObserver | null = null;
+    const setup = () => {
+      const els = Array.from(
+        main.querySelectorAll<HTMLElement>('section, .ios-card, .ios-card-grouped'),
+      ).filter((el) => !el.classList.contains('ma-scroll-reveal'));
+      if (!els.length) return false;
+      if (!observer) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer?.unobserve(entry.target);
+              }
+            }
+          },
+          { root: main, rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+        );
+      }
+      els.forEach((el) => { el.classList.add('ma-scroll-reveal'); observer?.observe(el); });
+      return true;
+    };
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      setup();
+      if (tries > 20) window.clearInterval(timer);
+    }, 150);
+    return () => { window.clearInterval(timer); observer?.disconnect(); };
+  }, [section, isImmersive, reduceMotion]);
 
   if (isImmersive) {
     return (
@@ -178,7 +233,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
             whileTap={IOS_TAP_GESTURE}
             transition={IOS_SPRING_RELEASE}
             onClick={() => {
-              triggerHaptic(10);
+              triggerHaptic(10); playSoftTickSound();
               setSection('home');
             }}
             className="flex w-full min-h-[44px] items-center gap-3 rounded-[12px] p-2 text-left hover:bg-white/5 cursor-pointer"
@@ -208,7 +263,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                   whileTap={IOS_TAP_GESTURE}
                   transition={IOS_SPRING_RELEASE}
                   onClick={() => {
-                    triggerHaptic(10);
+                    triggerHaptic(10); playSoftTickSound();
                     if (item.id === 'immersive') {
                       enterImmersive();
                     } else {
@@ -228,10 +283,9 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                       className="ma-nav-active absolute inset-0 rounded-[11px]"
                     />
                   )}
-                  <Icon
-                    className="relative z-10 h-[18px] w-[18px] shrink-0"
-                    strokeWidth={active ? 2.2 : 1.8}
-                  />
+                  <span className="relative z-10 shrink-0">
+                    <PremiumIcon icon={Icon} active={active} />
+                  </span>
                   <span className="relative z-10 truncate">{item.label}</span>
                   {item.id === 'studio' && isPlaying && (
                     <span
@@ -345,7 +399,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
               whileTap={IOS_TAP_GESTURE}
               transition={IOS_SPRING_RELEASE}
               onClick={() => {
-                triggerHaptic(10);
+                triggerHaptic(10); playSoftTickSound();
                 if (isPlaying) {
                   void pauseSession();
                 } else {
@@ -390,7 +444,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
           zIndex: 9999,
           paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))',
         }}
-        className="ios-tab-bar ios-bottom-nav-fixed lg:hidden"
+        className={`ios-tab-bar ios-bottom-nav-fixed ma-dock lg:hidden ${dockShrunk ? 'ma-dock-shrunk' : ''}`}
       >
         <div className="grid grid-cols-5 h-[50px] items-center pt-1">
           {MOBILE_PRIMARY_TABS.map((item) => {
@@ -403,7 +457,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                 whileTap={IOS_TAP_GESTURE}
                 transition={IOS_SPRING_RELEASE}
                 onClick={() => {
-                  triggerHaptic(10);
+                  triggerHaptic(10); playSoftTickSound();
                   setMoreOpen(false);
                   if (item.id === 'immersive') {
                     enterImmersive();
@@ -423,8 +477,8 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                     className="ma-nav-active absolute inset-x-1 inset-y-0.5 rounded-[12px]"
                   />
                 )}
-                <Icon className="relative z-10 h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.75} />
-                <span className="relative z-10 text-[10px] font-medium leading-none">{item.label}</span>
+                <span className="relative z-10"><PremiumIcon icon={Icon} active={active} size="sm" /></span>
+                <span className="ma-dock-label relative z-10 text-[10px] font-medium leading-none">{item.label}</span>
               </motion.button>
             );
           })}
@@ -434,14 +488,14 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
             whileTap={IOS_TAP_GESTURE}
             transition={IOS_SPRING_RELEASE}
             onClick={() => {
-              triggerHaptic(10);
+              triggerHaptic(10); playSoftTickSound();
               setMoreOpen(true);
             }}
             className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 cursor-pointer theme-morph"
             style={{ color: inMoreSection || moreOpen ? 'var(--env-accent-primary)' : 'var(--ios-label-tertiary)' }}
           >
-            <MoreHorizontal className="h-[22px] w-[22px]" strokeWidth={inMoreSection ? 2.2 : 1.75} />
-            <span className="text-[10px] font-medium leading-none">More</span>
+            <PremiumIcon icon={MoreHorizontal} active={inMoreSection || moreOpen} size="sm" />
+            <span className="ma-dock-label text-[10px] font-medium leading-none">More</span>
           </motion.button>
         </div>
       </nav>
@@ -460,7 +514,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                   whileTap={IOS_TAP_GESTURE}
                   transition={IOS_SPRING_RELEASE}
                   onClick={() => {
-                    triggerHaptic(10);
+                    triggerHaptic(10); playSoftTickSound();
                     setSection(item.id);
                     setMoreOpen(false);
                   }}

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { BookmarkCheck, RotateCcw, Trash2 } from 'lucide-react';
+import { playSoftTickSound, triggerHaptic } from '../utils/haptics';
 import { useStudio } from '../context/StudioContext';
 import type { AnimationIntensity, BrainwaveBandId, ThemeMode, VisualizerMode } from '../types/audio';
 import { DEFAULT_SETTINGS } from '../utils/storage';
@@ -39,9 +40,108 @@ const VISUALIZER_MODES: Array<{ id: VisualizerMode; label: string }> = [
   { id: 'cosmic', label: 'Cosmic' },
 ];
 
+const MERI_SETTING_KEY = 'mindaura-meri-setting-v1';
+
+interface MeriSettingSnapshot {
+  savedAt: number;
+  settings: Record<string, unknown>;
+  method: string;
+  binaural: Record<string, unknown>;
+  isochronic: Record<string, unknown>;
+  pure: Record<string, unknown>;
+  masterVolume: number;
+  durationMinutes: number;
+  layers: Array<{ soundId: string; volume: number; enabled: boolean }>;
+}
+
+function loadMeriSetting(): MeriSettingSnapshot | null {
+  try {
+    const raw = localStorage.getItem(MERI_SETTING_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<MeriSettingSnapshot>;
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (typeof parsed.savedAt !== 'number' || typeof parsed.method !== 'string') return null;
+    if (!parsed.settings || typeof parsed.settings !== 'object') return null;
+    const num = (v: unknown, fallback: number) =>
+      typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+    return {
+      savedAt: parsed.savedAt,
+      settings: parsed.settings,
+      method: parsed.method,
+      binaural: (parsed.binaural ?? {}) as Record<string, unknown>,
+      isochronic: (parsed.isochronic ?? {}) as Record<string, unknown>,
+      pure: (parsed.pure ?? {}) as Record<string, unknown>,
+      masterVolume: Math.min(1, Math.max(0, num(parsed.masterVolume, 0.5))),
+      durationMinutes: Math.min(480, Math.max(1, num(parsed.durationMinutes, 25))),
+      layers: Array.isArray(parsed.layers)
+        ? parsed.layers.filter(
+            (l): l is MeriSettingSnapshot['layers'][number] =>
+              !!l && typeof l.soundId === 'string' && typeof l.volume === 'number',
+          )
+        : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const SettingsView: React.FC = () => {
-  const { settings, updateSettings, resetAllLocalData, activeTheme, systemPrefersDark } = useStudio();
+  const {
+    settings, updateSettings, resetAllLocalData, activeTheme, systemPrefersDark,
+    method, setMethod, binaural, updateBinaural, isochronic, updateIsochronic,
+    pure, updatePure, masterVolume, setMasterVolume, durationMinutes,
+    setDurationMinutes, layers, toggleLayer, setLayerVolume,
+  } = useStudio();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [meriSetting, setMeriSetting] = useState<MeriSettingSnapshot | null>(null);
+  const [meriMessage, setMeriMessage] = useState('');
+
+  useEffect(() => { setMeriSetting(loadMeriSetting()); }, []);
+
+  const saveMeriSetting = () => {
+    const snapshot: MeriSettingSnapshot = {
+      savedAt: Date.now(),
+      settings: { ...settings },
+      method,
+      binaural: { ...binaural },
+      isochronic: { ...isochronic },
+      pure: { ...pure },
+      masterVolume,
+      durationMinutes,
+      layers: layers.map((l) => ({ soundId: l.soundId, volume: l.volume, enabled: l.enabled })),
+    };
+    try {
+      localStorage.setItem(MERI_SETTING_KEY, JSON.stringify(snapshot));
+      setMeriSetting(snapshot);
+      setMeriMessage('Meri Setting saved');
+      triggerHaptic(12); playSoftTickSound();
+    } catch {
+      setMeriMessage('Save failed — storage unavailable');
+    }
+  };
+
+  const restoreMeriSetting = () => {
+    const snap = loadMeriSetting();
+    if (!snap) { setMeriMessage('No saved Meri Setting'); return; }
+    updateSettings(snap.settings as Partial<typeof settings>);
+    if (snap.method === 'binaural' || snap.method === 'isochronic' || snap.method === 'pure') {
+      setMethod(snap.method);
+    }
+    updateBinaural(snap.binaural as Partial<typeof binaural>);
+    updateIsochronic(snap.isochronic as Partial<typeof isochronic>);
+    updatePure(snap.pure as Partial<typeof pure>);
+    setMasterVolume(snap.masterVolume);
+    setDurationMinutes(snap.durationMinutes);
+    for (const saved of snap.layers) {
+      const current = layers.find((l) => l.soundId === saved.soundId);
+      if (current) {
+        if (current.enabled !== saved.enabled) toggleLayer(current.id);
+        setLayerVolume(current.id, Math.min(1, Math.max(0, saved.volume)));
+      }
+    }
+    setMeriMessage('Meri Setting restored');
+    triggerHaptic(12); playSoftTickSound();
+  };
 
   return (
     <AccordionGroup>
@@ -249,6 +349,37 @@ export const SettingsView: React.FC = () => {
                 ariaLabel="Subtle Dial Ticks"
               />
             </div>
+          </div>
+        </section>
+
+        {/* Meri Setting snapshot */}
+        <section className="ios-card space-y-3" data-testid="meri-setting-section">
+          <div>
+            <h2 className="ios-headline text-white">Meri Setting</h2>
+            <p className="ios-caption text-white/60">
+              Apni current setting ek tap me save karo, kabhi bhi ek tap me wapas lao.
+              {meriSetting
+                ? ` Saved ${new Date(meriSetting.savedAt).toLocaleString()}.`
+                : ' Abhi koi saved setting nahi hai.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <IOSButton variant="primary" size="sm" onClick={saveMeriSetting}>
+              <BookmarkCheck className="h-4 w-4" />
+              <span>Save Meri Setting</span>
+            </IOSButton>
+            <IOSButton
+              variant="secondary"
+              size="sm"
+              onClick={restoreMeriSetting}
+              disabled={!meriSetting}
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Restore</span>
+            </IOSButton>
+            <span aria-live="polite" className="ios-caption font-semibold text-[var(--env-accent-primary)]">
+              {meriMessage}
+            </span>
           </div>
         </section>
 
