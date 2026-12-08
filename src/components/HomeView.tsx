@@ -1,0 +1,429 @@
+import React from 'react';
+import { motion } from 'motion/react';
+import {
+  AudioWaveform,
+  BookOpen,
+  ChevronRight,
+  Clock,
+  Headphones,
+  Music,
+  SlidersHorizontal,
+  Sparkles,
+} from 'lucide-react';
+import { useStudio } from '../context/StudioContext';
+import { BRAINWAVE_BANDS, THEME_META } from '../data/brainwaves';
+import { SOUND_LIBRARY } from '../data/soundLibrary';
+import { formatDuration, getPresetTargetHz } from '../utils/audioMath';
+import { triggerHaptic } from '../utils/haptics';
+import { IOSLargeTitleHeader } from './ios/IOSLargeTitleHeader';
+import {
+  IOSButton,
+  IOSPlayPauseIcon,
+  IOS_SPRING_RELEASE,
+  IOS_TAP_GESTURE,
+} from './ios/IOSSpringControls';
+import { RhythmMini3D } from './three/RhythmMini3D';
+
+export const HomeView: React.FC = () => {
+  const {
+    setSection,
+    enterImmersive,
+    presets,
+    loadPreset,
+    sessions,
+    status,
+    playSession,
+    pauseSession,
+    sessionName,
+    targetHz,
+    activeBand,
+    activeTheme,
+    settings,
+    togglePreviewSound,
+    previewingSoundId,
+  } = useStudio();
+
+  const isPlaying = status === 'playing';
+  const themeMeta = THEME_META[activeTheme];
+  const popularPresets = presets.slice(0, 4);
+  const featuredSounds = SOUND_LIBRARY.slice(0, 4);
+  const recentSessions = sessions.slice(0, 3);
+
+  const handleBandTap = async (bandId: (typeof BRAINWAVE_BANDS)[number]['id'], defaultPresetId: string) => {
+    triggerHaptic(10);
+    const targetPreset = presets.find((p) => p.id === defaultPresetId) || presets.find((p) => p.band === bandId);
+    if (targetPreset) {
+      await loadPreset(targetPreset, false);
+    }
+  };
+
+  return (
+    <div className="space-y-7">
+      {/* iOS 26 Large Title Header with Scroll Scaling */}
+      <IOSLargeTitleHeader
+        title="MindAura"
+        eyebrow="Your Mind · Your Rhythm"
+        rightAccessory={
+          <div className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] bg-[var(--ios-bg-secondary)] px-3.5 py-2 specular-sheen theme-morph">
+            <span
+              className="h-2.5 w-2.5 rounded-full theme-morph"
+              style={{ backgroundColor: themeMeta.primary }}
+            />
+            <span className="ios-caption text-white/90 font-mono-ios">
+              {themeMeta.label} · {targetHz.toFixed(1)} Hz
+            </span>
+          </div>
+        }
+      />
+
+      {/* Primary Hero Session Card (Endel Monochrome + Active Frequency Accent) */}
+      <section className="ios-card space-y-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1.5 min-w-0">
+            <div
+              className="ios-caption uppercase tracking-wider theme-morph"
+              style={{ color: themeMeta.primary }}
+            >
+              Active Brainwave Studio · {activeBand.toUpperCase()}
+            </div>
+            <h2 className="ios-title1 text-white truncate">{sessionName}</h2>
+            <p className="ios-subhead text-white/70 max-w-xl">
+              Local stereo binaural beats, amplitude-modulated isochronic tones, and procedural ambient soundscapes running cleanly in your browser.
+            </p>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <IOSButton
+              variant="primary"
+              size="lg"
+              onClick={isPlaying ? pauseSession : playSession}
+            >
+              <IOSPlayPauseIcon isPlaying={isPlaying} size={18} />
+              <span>{isPlaying ? 'Pause' : 'Start Audio'}</span>
+            </IOSButton>
+
+            <IOSButton variant="secondary" size="lg" onClick={() => setSection('studio')}>
+              <SlidersHorizontal className="h-[17px] w-[17px]" strokeWidth={1.9} />
+              <span>Start Studio</span>
+            </IOSButton>
+
+            <IOSButton variant="tinted" size="lg" onClick={enterImmersive}>
+              <Sparkles className="h-[17px] w-[17px]" strokeWidth={1.9} />
+              <span>Enter Immersive Mode</span>
+            </IOSButton>
+          </div>
+        </div>
+
+        <div className="ios-separator" />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 ios-caption text-white/65">
+          <span className="inline-flex items-center gap-1.5">
+            <Headphones className="h-4 w-4 text-white/60" />
+            Stereo headphones recommended for binaural intervals
+          </span>
+          <span className="font-mono-ios text-white/80">
+            100% Local Web Audio DSP
+          </span>
+        </div>
+      </section>
+
+      {/* Brainwave Rhythm Cards — Monochrome Unselected, Contrast-Graded Active Accent */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="ios-headline text-white">Brainwave Rhythms</h2>
+          <span className="ios-caption text-white/60">Tap a rhythm to morph theme & load</span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {BRAINWAVE_BANDS.map((band) => {
+            const isSelected = activeBand === band.id;
+            const meta = THEME_META[band.id];
+            const cardTextColor = isSelected
+              ? activeTheme === band.id
+                ? 'var(--env-on-accent)'
+                : meta.onAccent
+              : '#FFFFFF';
+
+            return (
+              <motion.button
+                key={band.id}
+                type="button"
+                data-testid={`rhythm-card-${band.id}`}
+                data-active={isSelected ? 'true' : 'false'}
+                whileTap={IOS_TAP_GESTURE}
+                transition={IOS_SPRING_RELEASE}
+                onClick={() => handleBandTap(band.id, band.defaultPresetId)}
+                className={`ios-card min-h-[44px] flex flex-col justify-between gap-3 text-left cursor-pointer theme-morph ${
+                  isSelected ? 'contrast-on-accent specular-sheen' : 'hover:bg-[#191920]'
+                }`}
+                style={
+                  isSelected
+                    ? {
+                        backgroundColor: meta.primary,
+                        color: cardTextColor,
+                      }
+                    : undefined
+                }
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <div
+                      className="ios-headline"
+                      style={{ color: cardTextColor }}
+                    >
+                      {band.name}
+                    </div>
+                    <div
+                      className="font-mono-ios text-[13px] font-semibold mt-0.5 whitespace-nowrap"
+                      style={{ color: isSelected ? cardTextColor : 'rgba(255, 255, 255, 0.78)' }}
+                    >
+                      {band.rangeLabel}
+                    </div>
+                  </div>
+                  <RhythmMini3D band={band.id} reducedMotion={settings.reducedMotion} />
+                </div>
+
+                <p
+                  className="ios-caption line-clamp-3 leading-[17px]"
+                  style={{ color: isSelected ? cardTextColor : 'rgba(235, 235, 245, 0.72)' }}
+                >
+                  {band.summary}
+                </p>
+
+                <div
+                  className="flex items-center justify-between pt-2 border-t ios-caption"
+                  style={{
+                    borderColor: isSelected ? 'rgba(128, 128, 128, 0.28)' : 'rgba(255, 255, 255, 0.1)',
+                    color: isSelected ? cardTextColor : 'rgba(235, 235, 245, 0.65)',
+                  }}
+                >
+                  <span className="truncate font-medium">{band.themeLabel}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0" />
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Two-Column iOS Grouped Lists: Popular Presets + Sound Library Preview */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Popular Presets */}
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="ios-headline text-white">Popular Presets</h2>
+            <motion.button
+              type="button"
+              whileTap={IOS_TAP_GESTURE}
+              transition={IOS_SPRING_RELEASE}
+              onClick={() => {
+                triggerHaptic(10);
+                setSection('presets');
+              }}
+              className="min-h-[44px] min-w-[44px] px-2.5 text-[15px] font-medium text-white/80 hover:text-white cursor-pointer flex items-center justify-end"
+            >
+              See All
+            </motion.button>
+          </div>
+
+          <div className="ios-card-grouped">
+            {popularPresets.map((preset, idx) => {
+              const hz = getPresetTargetHz(preset);
+              const isPresetActive = activeBand === preset.band;
+              return (
+                <React.Fragment key={preset.id}>
+                  {idx > 0 && <div className="ios-separator ml-4" />}
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full shrink-0 theme-morph"
+                          style={{
+                            backgroundColor: isPresetActive
+                              ? themeMeta.primary
+                              : 'rgba(255, 255, 255, 0.35)',
+                          }}
+                        />
+                        <span className="ios-headline text-white truncate">{preset.name}</span>
+                      </div>
+                      <div className="ios-caption text-white/60 mt-0.5 truncate">
+                        {preset.method.toUpperCase()} · {hz.toFixed(1)} Hz · {preset.durationMinutes} min
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <IOSButton
+                        variant="tinted"
+                        size="sm"
+                        onClick={async () => {
+                          await loadPreset(preset, true);
+                          setSection('studio');
+                        }}
+                      >
+                        <AudioWaveform className="h-4 w-4" />
+                        <span>Open</span>
+                      </IOSButton>
+                    </div>
+                  </div>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Sound Library Preview */}
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="ios-headline text-white">Sound Library</h2>
+            <motion.button
+              type="button"
+              whileTap={IOS_TAP_GESTURE}
+              transition={IOS_SPRING_RELEASE}
+              onClick={() => {
+                triggerHaptic(10);
+                setSection('library');
+              }}
+              className="min-h-[44px] min-w-[44px] px-2.5 text-[15px] font-medium text-white/80 hover:text-white cursor-pointer flex items-center justify-end"
+            >
+              Browse All 13
+            </motion.button>
+          </div>
+
+          <div className="ios-card-grouped">
+            {featuredSounds.map((sound, idx) => {
+              const isPreviewing = previewingSoundId === sound.id;
+              return (
+                <React.Fragment key={sound.id}>
+                  {idx > 0 && <div className="ios-separator ml-4" />}
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] text-white/85">
+                        <Music className="h-[17px] w-[17px]" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="ios-headline text-white truncate">{sound.name}</div>
+                        <div className="ios-caption text-white/60 truncate">{sound.category}</div>
+                      </div>
+                    </div>
+
+                    <IOSButton
+                      variant={isPreviewing ? 'primary' : 'secondary'}
+                      size="sm"
+                      onClick={() => togglePreviewSound(sound.id)}
+                    >
+                      <IOSPlayPauseIcon isPlaying={isPreviewing} size={14} />
+                      <span>{isPreviewing ? 'Stop' : 'Preview'}</span>
+                    </IOSButton>
+                  </div>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* Session History & Science Highlights */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="ios-headline text-white">Recent Sessions</h2>
+            <motion.button
+              type="button"
+              whileTap={IOS_TAP_GESTURE}
+              transition={IOS_SPRING_RELEASE}
+              onClick={() => {
+                triggerHaptic(10);
+                setSection('sessions');
+              }}
+              className="min-h-[44px] min-w-[44px] px-2.5 text-[15px] font-medium text-white/80 hover:text-white cursor-pointer flex items-center justify-end"
+            >
+              History
+            </motion.button>
+          </div>
+
+          <div className="ios-card-grouped">
+            {recentSessions.length === 0 ? (
+              <div
+                data-testid="empty-home-sessions"
+                className="px-4 py-6 flex flex-col items-center text-center gap-3"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] text-white/75">
+                  <Clock className="h-5 w-5" />
+                </div>
+                <div className="space-y-1 max-w-xs">
+                  <div className="ios-headline text-white">No Sessions Logged Yet</div>
+                  <p className="ios-caption text-white/60 leading-[17px]">
+                    Begin any session in Studio to capture your listening duration and target rhythm locally.
+                  </p>
+                </div>
+                <IOSButton variant="secondary" size="sm" onClick={() => setSection('studio')}>
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>Open Studio</span>
+                </IOSButton>
+              </div>
+            ) : (
+              recentSessions.map((sess, idx) => (
+                <React.Fragment key={sess.id}>
+                  {idx > 0 && <div className="ios-separator ml-4" />}
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                    <div className="min-w-0">
+                      <div className="ios-headline text-white truncate">{sess.name}</div>
+                      <div className="ios-caption text-white/60">
+                        {sess.band.toUpperCase()} · {sess.targetHz.toFixed(1)} Hz · {sess.completedMinutes} min
+                      </div>
+                    </div>
+                    <span className="font-mono-ios ios-caption text-white/60">
+                      {formatDuration(sess.durationMinutes * 60)}
+                    </span>
+                  </div>
+                </React.Fragment>
+              ))
+            )}
+          </div>
+        </section>
+
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="ios-headline text-white">Science & Safety</h2>
+            <motion.button
+              type="button"
+              whileTap={IOS_TAP_GESTURE}
+              transition={IOS_SPRING_RELEASE}
+              onClick={() => {
+                triggerHaptic(10);
+                setSection('science');
+              }}
+              className="min-h-[44px] min-w-[44px] px-2.5 text-[15px] font-medium text-white/80 hover:text-white cursor-pointer flex items-center justify-end"
+            >
+              Read More
+            </motion.button>
+          </div>
+
+          <motion.button
+            type="button"
+            whileTap={IOS_TAP_GESTURE}
+            transition={IOS_SPRING_RELEASE}
+            onClick={() => {
+              triggerHaptic(10);
+              setSection('science');
+            }}
+            className="ios-card specular-sheen flex min-h-[44px] w-full items-center justify-between gap-4 text-left hover:bg-[#191920] cursor-pointer"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] text-[var(--env-accent-primary)] theme-morph">
+                <BookOpen className="h-[19px] w-[19px]" />
+              </div>
+              <div className="space-y-1">
+                <div className="ios-headline text-white">Evidence-Based Auditory Research</div>
+                <p className="ios-caption text-white/65 leading-[17px]">
+                  Explore how stereo binaural intervals, 40 Hz steady-state responses, and safe headphone limits work — without overstated clinical claims.
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-5 w-5 text-white/45 shrink-0" />
+          </motion.button>
+        </section>
+      </div>
+    </div>
+  );
+};

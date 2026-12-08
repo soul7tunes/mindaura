@@ -1,0 +1,671 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { mindAuraEngine } from '../audio/MindAuraEngine';
+import { THEME_META } from '../data/brainwaves';
+import { BUILT_IN_PRESETS } from '../data/presets';
+import { SOUND_LIBRARY } from '../data/soundLibrary';
+import type {
+  AppSection,
+  AppSettings,
+  AudioMethod,
+  AudioPreset,
+  BinauralConfig,
+  BrainwaveBandId,
+  IsochronicConfig,
+  MixerLayer,
+  PlaybackStatus,
+  PureToneConfig,
+  SessionRecord,
+  SoundId,
+  VisualizerMode,
+} from '../types/audio';
+import {
+  SLEEP_FADE_DURATION_SECONDS,
+  calculateBeatDifference,
+  classifyBrainwaveBand,
+  clamp,
+  clampFrequency,
+  clampVolume,
+  computeRightFromBeat,
+} from '../utils/audioMath';
+import { setUiSoundEffectsEnabled } from '../utils/haptics';
+import {
+  clearAllLocalData,
+  DEFAULT_SETTINGS,
+  loadCustomPresets,
+  loadSessions,
+  loadSettings,
+  loadStudioState,
+  saveCustomPresets,
+  saveSessions,
+  saveSettings,
+  saveStudioState,
+} from '../utils/storage';
+
+interface StudioContextValue {
+  section: AppSection;
+  isImmersive: boolean;
+  setSection: (s: AppSection) => void;
+  enterImmersive: () => void;
+  exitImmersive: () => void;
+  method: AudioMethod;
+  setMethod: (m: AudioMethod) => void;
+  binaural: BinauralConfig;
+  updateBinaural: (patch: Partial<BinauralConfig>) => void;
+  setBinauralBeat: (beatHz: number) => void;
+  isochronic: IsochronicConfig;
+  updateIsochronic: (patch: Partial<IsochronicConfig>) => void;
+  pure: PureToneConfig;
+  updatePure: (patch: Partial<PureToneConfig>) => void;
+  masterVolume: number;
+  setMasterVolume: (vol: number) => void;
+  layers: MixerLayer[];
+  addLayer: (soundId: SoundId) => void;
+  removeLayer: (id: string) => void;
+  toggleLayer: (id: string) => void;
+  setLayerVolume: (id: string, volume: number) => void;
+  resetMixer: () => void;
+  status: PlaybackStatus;
+  playSession: () => Promise<void>;
+  pauseSession: () => Promise<void>;
+  stopSession: () => void;
+  sessionName: string;
+  setSessionName: (name: string) => void;
+  durationMinutes: number;
+  setDurationMinutes: (mins: number) => void;
+  remainingSeconds: number;
+  isSleepFading: boolean;
+  sleepFadeSecondsLeft: number;
+  targetHz: number;
+  activeBand: BrainwaveBandId;
+  activeTheme: BrainwaveBandId;
+  visualizerMode: VisualizerMode;
+  setVisualizerMode: (mode: VisualizerMode) => void;
+  presets: AudioPreset[];
+  activePresetId: string | null;
+  loadPreset: (preset: AudioPreset, autoPlay?: boolean) => Promise<void>;
+  saveCustomPreset: (name: string, description: string) => AudioPreset;
+  renameCustomPreset: (id: string, newName: string) => void;
+  deleteCustomPreset: (id: string) => void;
+  sessions: SessionRecord[];
+  clearSessions: () => void;
+  settings: AppSettings;
+  updateSettings: (patch: Partial<AppSettings>) => void;
+  resetAllLocalData: () => void;
+  previewingSoundId: SoundId | null;
+  togglePreviewSound: (soundId: SoundId) => Promise<void>;
+}
+
+const StudioContext = createContext<StudioContextValue | null>(null);
+
+export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [section, setSectionState] = useState<AppSection>('home');
+  const [isImmersive, setIsImmersive] = useState<boolean>(false);
+  const lastNonImmersiveSectionRef = useRef<AppSection>('studio');
+  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [customPresets, setCustomPresets] = useState<AudioPreset[]>(() => loadCustomPresets());
+  const [sessions, setSessions] = useState<SessionRecord[]>(() => loadSessions());
+
+  const initialPreset = BUILT_IN_PRESETS[2]; // Calm Alpha Flow
+  const [savedInitial] = useState(() => loadStudioState());
+
+  const [activePresetId, setActivePresetId] = useState<string | null>(
+    savedInitial?.activePresetId !== undefined ? savedInitial.activePresetId : initialPreset.id
+  );
+  const [sessionName, setSessionName] = useState<string>(savedInitial?.sessionName || initialPreset.name);
+  const [method, setMethod] = useState<AudioMethod>(savedInitial?.method || initialPreset.method);
+  const [binaural, setBinaural] = useState<BinauralConfig>(savedInitial?.binaural || initialPreset.binaural);
+  const [isochronic, setIsochronic] = useState<IsochronicConfig>(savedInitial?.isochronic || initialPreset.isochronic);
+  const [pure, setPure] = useState<PureToneConfig>(savedInitial?.pure || initialPreset.pure);
+  const [masterVolume, setMasterVolumeState] = useState<number>(
+    savedInitial?.masterVolume !== undefined ? clampVolume(savedInitial.masterVolume) : settings.defaultMasterVolume
+  );
+  const [layers, setLayers] = useState<MixerLayer[]>(() =>
+    Array.isArray(savedInitial?.layers)
+      ? savedInitial.layers
+      : initialPreset.layers.map((l, idx) => ({
+          id: `layer-${l.soundId}-${idx}`,
+          soundId: l.soundId,
+          enabled: l.enabled,
+          volume: l.volume,
+        }))
+  );
+  const initialDuration = savedInitial?.durationMinutes ?? initialPreset.durationMinutes;
+  const [durationMinutes, setDurationMinutesState] = useState<number>(initialDuration);
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(initialDuration * 60);
+  const [isSleepFading, setIsSleepFading] = useState<boolean>(false);
+  const [sleepFadeSecondsLeft, setSleepFadeSecondsLeft] = useState<number>(0);
+  const [status, setStatus] = useState<PlaybackStatus>('stopped');
+  const [visualizerMode, setVisualizerMode] = useState<VisualizerMode>(settings.defaultVisualizer);
+  const [previewingSoundId, setPreviewingSoundId] = useState<SoundId | null>(null);
+
+  const sessionStartRef = useRef<string | null>(null);
+  const elapsedSecondsRef = useRef<number>(0);
+  const sleepFadeActiveRef = useRef<boolean>(false);
+
+  const setSection = useCallback((next: AppSection) => {
+    if (next === 'immersive') {
+      setIsImmersive(true);
+      setSectionState((prev) => {
+        if (prev !== 'immersive') {
+          lastNonImmersiveSectionRef.current = prev;
+        }
+        return prev;
+      });
+      return;
+    }
+    lastNonImmersiveSectionRef.current = next;
+    setIsImmersive(false);
+    setSectionState(next);
+  }, []);
+
+  const enterImmersive = useCallback(() => {
+    setSectionState((prev) => {
+      if (prev !== 'immersive') {
+        lastNonImmersiveSectionRef.current = prev;
+      }
+      return prev;
+    });
+    setIsImmersive(true);
+  }, []);
+
+  const exitImmersive = useCallback(() => {
+    const target = lastNonImmersiveSectionRef.current;
+    const restored = target === 'immersive' ? 'studio' : target;
+    setIsImmersive(false);
+    setSectionState(restored);
+  }, []);
+
+  const targetHz = useMemo(() => {
+    if (method === 'binaural') {
+      return calculateBeatDifference(binaural.leftFrequency, binaural.rightFrequency);
+    }
+    if (method === 'isochronic') {
+      return isochronic.pulseFrequency;
+    }
+    return pure.frequency;
+  }, [method, binaural, isochronic, pure]);
+
+  const activeBand = useMemo<BrainwaveBandId>(() => {
+    return classifyBrainwaveBand(targetHz);
+  }, [targetHz]);
+
+  // Dramatic frequency-driven theme: reacts immediately whenever targetHz crosses a brainwave band
+  const activeTheme = useMemo<BrainwaveBandId>(() => {
+    if (settings.themeOverride !== 'auto') {
+      return settings.themeOverride;
+    }
+    return activeBand;
+  }, [settings.themeOverride, activeBand]);
+
+  // Persist active numeric values and studio config to localStorage
+  useEffect(() => {
+    saveStudioState({
+      activePresetId,
+      sessionName,
+      method,
+      binaural,
+      isochronic,
+      pure,
+      masterVolume,
+      durationMinutes,
+      layers,
+    });
+  }, [activePresetId, sessionName, method, binaural, isochronic, pure, masterVolume, durationMinutes, layers]);
+
+  // Apply activeTheme & surface themeMode to root html attribute for 800ms transitions
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', activeTheme);
+    document.documentElement.setAttribute('data-surface-theme', settings.themeMode);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute(
+        'content',
+        settings.themeMode === 'midnight-black' ? '#000000' : THEME_META[activeTheme].metaThemeColor
+      );
+    }
+    if (settings.reducedMotion) {
+      document.documentElement.classList.add('reduced-motion');
+    } else {
+      document.documentElement.classList.remove('reduced-motion');
+    }
+  }, [activeTheme, settings.themeMode, settings.reducedMotion]);
+
+  useEffect(() => {
+    setUiSoundEffectsEnabled(settings.uiSoundEffects);
+  }, [settings.uiSoundEffects]);
+
+  // Build snapshot for engine
+  const buildSnapshot = useCallback(
+    () => ({
+      method,
+      binaural,
+      isochronic,
+      pure,
+      masterVolume,
+      layers,
+      fadeInSeconds: settings.fadeInSeconds,
+      fadeOutSeconds: settings.fadeOutSeconds,
+    }),
+    [method, binaural, isochronic, pure, masterVolume, layers, settings.fadeInSeconds, settings.fadeOutSeconds]
+  );
+
+  // Sync live parameter changes into Web Audio engine
+  useEffect(() => {
+    if (status !== 'stopped') {
+      mindAuraEngine.updateLiveParameters(buildSnapshot());
+    }
+  }, [status, buildSnapshot]);
+
+  const recordCompletedOrStoppedSession = useCallback(
+    (completed: boolean) => {
+      if (!sessionStartRef.current) return;
+      const elapsedMins = Math.max(0.1, Math.round((elapsedSecondsRef.current / 60) * 10) / 10);
+      if (elapsedSecondsRef.current < 3) {
+        sessionStartRef.current = null;
+        elapsedSecondsRef.current = 0;
+        return;
+      }
+      const entry: SessionRecord = {
+        id: `sess-${Date.now()}`,
+        name: sessionName.trim() || 'Studio Session',
+        method,
+        targetHz,
+        band: activeBand,
+        durationMinutes,
+        completedMinutes: elapsedMins,
+        startedAt: sessionStartRef.current,
+        completed,
+      };
+      setSessions((prev) => {
+        const next = [entry, ...prev].slice(0, 50);
+        saveSessions(next);
+        return next;
+      });
+      sessionStartRef.current = null;
+      elapsedSecondsRef.current = 0;
+    },
+    [sessionName, method, targetHz, activeBand, durationMinutes]
+  );
+
+  const clearSleepFadeState = useCallback(() => {
+    sleepFadeActiveRef.current = false;
+    setIsSleepFading(false);
+    setSleepFadeSecondsLeft(0);
+    mindAuraEngine.cancelSleepFade();
+  }, []);
+
+  // Session countdown timer + 30-second smart sleep timer exponential fade-out
+  useEffect(() => {
+    if (status !== 'playing') return;
+
+    const id = window.setInterval(() => {
+      elapsedSecondsRef.current += 1;
+
+      if (sleepFadeActiveRef.current) {
+        setSleepFadeSecondsLeft((prev) => Math.max(0, prev - 1));
+        return;
+      }
+
+      setRemainingSeconds((prev) => {
+        if (prev <= 1) {
+          if (!sleepFadeActiveRef.current) {
+            sleepFadeActiveRef.current = true;
+            setIsSleepFading(true);
+            setSleepFadeSecondsLeft(SLEEP_FADE_DURATION_SECONDS);
+            mindAuraEngine.fadeOutAndPause(SLEEP_FADE_DURATION_SECONDS, () => {
+              sleepFadeActiveRef.current = false;
+              setIsSleepFading(false);
+              setSleepFadeSecondsLeft(0);
+              setStatus('paused');
+              recordCompletedOrStoppedSession(true);
+              setRemainingSeconds(durationMinutes * 60);
+            });
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(id);
+  }, [status, durationMinutes, recordCompletedOrStoppedSession]);
+
+  const playSession = useCallback(async () => {
+    if (previewingSoundId) {
+      mindAuraEngine.stopSoundPreview();
+      setPreviewingSoundId(null);
+    }
+    clearSleepFadeState();
+    if (status === 'stopped') {
+      sessionStartRef.current = new Date().toISOString();
+      elapsedSecondsRef.current = 0;
+      if (remainingSeconds <= 0) {
+        setRemainingSeconds(durationMinutes * 60);
+      }
+    } else if (remainingSeconds <= 0) {
+      setRemainingSeconds(durationMinutes * 60);
+    }
+    await mindAuraEngine.play(buildSnapshot());
+    setStatus('playing');
+  }, [previewingSoundId, clearSleepFadeState, status, remainingSeconds, durationMinutes, buildSnapshot]);
+
+  const pauseSession = useCallback(async () => {
+    clearSleepFadeState();
+    await mindAuraEngine.pause();
+    setStatus('paused');
+  }, [clearSleepFadeState]);
+
+  const stopSession = useCallback(() => {
+    clearSleepFadeState();
+    mindAuraEngine.stop(0.25);
+    setStatus('stopped');
+    recordCompletedOrStoppedSession(false);
+    setRemainingSeconds(durationMinutes * 60);
+  }, [clearSleepFadeState, durationMinutes, recordCompletedOrStoppedSession]);
+
+  const updateBinaural = useCallback((patch: Partial<BinauralConfig>) => {
+    setBinaural((prev) => ({
+      ...prev,
+      ...patch,
+      leftFrequency: patch.leftFrequency !== undefined ? clampFrequency(patch.leftFrequency) : prev.leftFrequency,
+      rightFrequency:
+        patch.rightFrequency !== undefined ? clampFrequency(patch.rightFrequency, 40, 1300) : prev.rightFrequency,
+      balance: patch.balance !== undefined ? clamp(patch.balance, -1, 1) : prev.balance,
+      volume: patch.volume !== undefined ? clampVolume(patch.volume) : prev.volume,
+    }));
+  }, []);
+
+  const setBinauralBeat = useCallback((beatHz: number) => {
+    setBinaural((prev) => ({
+      ...prev,
+      rightFrequency: computeRightFromBeat(prev.leftFrequency, beatHz),
+    }));
+  }, []);
+
+  const updateIsochronic = useCallback((patch: Partial<IsochronicConfig>) => {
+    setIsochronic((prev) => ({
+      ...prev,
+      ...patch,
+      carrierFrequency:
+        patch.carrierFrequency !== undefined ? clampFrequency(patch.carrierFrequency) : prev.carrierFrequency,
+      pulseFrequency:
+        patch.pulseFrequency !== undefined ? clamp(patch.pulseFrequency, 0.5, 100) : prev.pulseFrequency,
+      pulseDepth: patch.pulseDepth !== undefined ? clampVolume(patch.pulseDepth) : prev.pulseDepth,
+      volume: patch.volume !== undefined ? clampVolume(patch.volume) : prev.volume,
+    }));
+  }, []);
+
+  const updatePure = useCallback((patch: Partial<PureToneConfig>) => {
+    setPure((prev) => ({
+      ...prev,
+      ...patch,
+      frequency: patch.frequency !== undefined ? clampFrequency(patch.frequency, 20, 2000) : prev.frequency,
+      volume: patch.volume !== undefined ? clampVolume(patch.volume) : prev.volume,
+    }));
+  }, []);
+
+  const setMasterVolume = useCallback((vol: number) => {
+    setMasterVolumeState(clampVolume(vol));
+  }, []);
+
+  const addLayer = useCallback((soundId: SoundId) => {
+    const def = SOUND_LIBRARY.find((s) => s.id === soundId);
+    setLayers((prev) => {
+      const existing = prev.find((l) => l.soundId === soundId);
+      if (existing) {
+        return prev.map((l) => (l.id === existing.id ? { ...l, enabled: true } : l));
+      }
+      return [
+        ...prev,
+        {
+          id: `layer-${soundId}-${Date.now()}`,
+          soundId,
+          enabled: true,
+          volume: def?.defaultVolume ?? 0.3,
+        },
+      ];
+    });
+  }, []);
+
+  const removeLayer = useCallback((id: string) => {
+    setLayers((prev) => prev.filter((l) => l.id !== id));
+  }, []);
+
+  const toggleLayer = useCallback((id: string) => {
+    setLayers((prev) => prev.map((l) => (l.id === id ? { ...l, enabled: !l.enabled } : l)));
+  }, []);
+
+  const setLayerVolume = useCallback((id: string, volume: number) => {
+    const v = clampVolume(volume);
+    setLayers((prev) => prev.map((l) => (l.id === id ? { ...l, volume: v } : l)));
+  }, []);
+
+  const resetMixer = useCallback(() => {
+    setLayers([]);
+  }, []);
+
+  const setDurationMinutes = useCallback(
+    (mins: number) => {
+      const safe = clamp(Math.round(mins), 1, 240);
+      setDurationMinutesState(safe);
+      if (status === 'stopped') {
+        setRemainingSeconds(safe * 60);
+      }
+    },
+    [status]
+  );
+
+  const presets = useMemo(() => [...BUILT_IN_PRESETS, ...customPresets], [customPresets]);
+
+  const loadPreset = useCallback(
+    async (preset: AudioPreset, autoPlay = false) => {
+      setActivePresetId(preset.id);
+      setSessionName(preset.name);
+      setMethod(preset.method);
+      setBinaural(preset.binaural);
+      setIsochronic(preset.isochronic);
+      setPure(preset.pure);
+      setLayers(
+        preset.layers.map((l, idx) => ({
+          id: `layer-${l.soundId}-${idx}-${Date.now()}`,
+          soundId: l.soundId,
+          enabled: l.enabled,
+          volume: l.volume,
+        }))
+      );
+      setDurationMinutesState(preset.durationMinutes);
+      setRemainingSeconds(preset.durationMinutes * 60);
+
+      if (autoPlay) {
+        sessionStartRef.current = new Date().toISOString();
+        elapsedSecondsRef.current = 0;
+        await mindAuraEngine.play({
+          method: preset.method,
+          binaural: preset.binaural,
+          isochronic: preset.isochronic,
+          pure: preset.pure,
+          masterVolume,
+          layers: preset.layers.map((l, idx) => ({
+            id: `layer-${l.soundId}-${idx}-${Date.now()}`,
+            soundId: l.soundId,
+            enabled: l.enabled,
+            volume: l.volume,
+          })),
+          fadeInSeconds: settings.fadeInSeconds,
+          fadeOutSeconds: settings.fadeOutSeconds,
+        });
+        setStatus('playing');
+      }
+    },
+    [masterVolume, settings.fadeInSeconds, settings.fadeOutSeconds]
+  );
+
+  const saveCustomPreset = useCallback(
+    (name: string, description: string): AudioPreset => {
+      const created: AudioPreset = {
+        id: `custom-${Date.now()}`,
+        name: name.trim(),
+        description: description.trim() || `${method} preset at ${targetHz} Hz`,
+        band: activeBand,
+        method,
+        binaural: { ...binaural },
+        isochronic: { ...isochronic },
+        pure: { ...pure },
+        layers: layers.map((l) => ({ soundId: l.soundId, volume: l.volume, enabled: l.enabled })),
+        theme: activeBand,
+        durationMinutes,
+        fadeInSeconds: settings.fadeInSeconds,
+        fadeOutSeconds: settings.fadeOutSeconds,
+        isBuiltIn: false,
+        createdAt: new Date().toISOString(),
+      };
+      setCustomPresets((prev) => {
+        const next = [created, ...prev];
+        saveCustomPresets(next);
+        return next;
+      });
+      setActivePresetId(created.id);
+      return created;
+    },
+    [method, targetHz, activeBand, binaural, isochronic, pure, layers, durationMinutes, settings.fadeInSeconds, settings.fadeOutSeconds]
+  );
+
+  const renameCustomPreset = useCallback((id: string, newName: string) => {
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    setCustomPresets((prev) => {
+      const next = prev.map((p) => (p.id === id ? { ...p, name: trimmed } : p));
+      saveCustomPresets(next);
+      return next;
+    });
+  }, []);
+
+  const deleteCustomPreset = useCallback((id: string) => {
+    setCustomPresets((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      saveCustomPresets(next);
+      return next;
+    });
+  }, []);
+
+  const clearSessions = useCallback(() => {
+    setSessions([]);
+    saveSessions([]);
+  }, []);
+
+  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      if (patch.themeMode === 'dynamic-frequency') {
+        next.themeOverride = 'auto';
+      }
+      saveSettings(next);
+      if (patch.defaultVisualizer) {
+        setVisualizerMode(patch.defaultVisualizer);
+      }
+      return next;
+    });
+  }, []);
+
+  const resetAllLocalData = useCallback(() => {
+    clearAllLocalData();
+    setCustomPresets([]);
+    setSessions([]);
+    setSettings(DEFAULT_SETTINGS);
+    setVisualizerMode(DEFAULT_SETTINGS.defaultVisualizer);
+    setMasterVolumeState(DEFAULT_SETTINGS.defaultMasterVolume);
+    setActivePresetId(initialPreset.id);
+    setSessionName(initialPreset.name);
+    setMethod(initialPreset.method);
+    setBinaural(initialPreset.binaural);
+    setIsochronic(initialPreset.isochronic);
+    setPure(initialPreset.pure);
+    setDurationMinutesState(initialPreset.durationMinutes);
+    setRemainingSeconds(initialPreset.durationMinutes * 60);
+    setLayers(
+      initialPreset.layers.map((l, idx) => ({
+        id: `layer-${l.soundId}-${idx}`,
+        soundId: l.soundId,
+        enabled: l.enabled,
+        volume: l.volume,
+      }))
+    );
+  }, [initialPreset]);
+
+  const togglePreviewSound = useCallback(async (soundId: SoundId) => {
+    const active = await mindAuraEngine.toggleSoundPreview(soundId, 0.35);
+    setPreviewingSoundId(active);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      mindAuraEngine.disposeAll();
+    };
+  }, []);
+
+  return (
+    <StudioContext.Provider
+      value={{
+        section,
+        isImmersive,
+        setSection,
+        enterImmersive,
+        exitImmersive,
+        method,
+        setMethod,
+        binaural,
+        updateBinaural,
+        setBinauralBeat,
+        isochronic,
+        updateIsochronic,
+        pure,
+        updatePure,
+        masterVolume,
+        setMasterVolume,
+        layers,
+        addLayer,
+        removeLayer,
+        toggleLayer,
+        setLayerVolume,
+        resetMixer,
+        status,
+        playSession,
+        pauseSession,
+        stopSession,
+        sessionName,
+        setSessionName,
+        durationMinutes,
+        setDurationMinutes,
+        remainingSeconds,
+        isSleepFading,
+        sleepFadeSecondsLeft,
+        targetHz,
+        activeBand,
+        activeTheme,
+        visualizerMode,
+        setVisualizerMode,
+        presets,
+        activePresetId,
+        loadPreset,
+        saveCustomPreset,
+        renameCustomPreset,
+        deleteCustomPreset,
+        sessions,
+        clearSessions,
+        settings,
+        updateSettings,
+        resetAllLocalData,
+        previewingSoundId,
+        togglePreviewSound,
+      }}
+    >
+      {children}
+    </StudioContext.Provider>
+  );
+};
+
+export function useStudio() {
+  const ctx = useContext(StudioContext);
+  if (!ctx) throw new Error('useStudio must be used inside StudioProvider');
+  return ctx;
+}
