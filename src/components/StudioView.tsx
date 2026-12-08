@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Headphones,
   Layers,
+  Minus,
   Plus,
   RotateCcw,
   Sparkles,
@@ -637,16 +638,24 @@ export const StudioView: React.FC = () => {
           {/* Quick-Add Procedural Sounds */}
           <div className="flex flex-wrap gap-2">
             {SOUND_LIBRARY.map((sound) => {
-              const active = layers.some((l) => l.soundId === sound.id);
+              const layer = layers.find((l) => l.soundId === sound.id);
+              const active = Boolean(layer?.enabled);
               return (
                 <motion.button
                   key={sound.id}
                   type="button"
                   whileTap={IOS_TAP_GESTURE}
                   transition={IOS_SPRING_RELEASE}
+                  aria-pressed={active}
+                  aria-label={active ? `Remove ${sound.name}` : `Add ${sound.name}`}
+                  data-testid={`mixer-chip-${sound.id}`}
                   onClick={() => {
                     triggerHaptic(10);
-                    addLayer(sound.id);
+                    if (active && layer) {
+                      removeLayer(layer.id);
+                    } else {
+                      addLayer(sound.id);
+                    }
                   }}
                   className={`inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 rounded-[10px] px-3.5 py-2 ios-caption font-medium cursor-pointer theme-morph ${
                     active
@@ -654,7 +663,17 @@ export const StudioView: React.FC = () => {
                       : 'bg-[var(--ios-bg-tertiary)] text-white/75 hover:bg-[#272730]'
                   }`}
                 >
-                  <Plus className="h-3.5 w-3.5" style={active ? { color: 'var(--env-accent-primary)' } : undefined} />
+                  <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center" aria-hidden="true">
+                    {active ? (
+                      <Minus
+                        className="h-3.5 w-3.5"
+                        strokeWidth={2.6}
+                        style={{ color: 'var(--env-accent-primary)' }}
+                      />
+                    ) : (
+                      <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />
+                    )}
+                  </span>
                   <span>{sound.name}</span>
                 </motion.button>
               );

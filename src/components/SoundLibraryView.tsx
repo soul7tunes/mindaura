@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Music, Plus } from 'lucide-react';
+import { Minus, Music, Plus } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import { SOUND_LIBRARY } from '../data/soundLibrary';
 import { AccordionGroup, AccordionSliderRow } from './ios/AccordionSliderRow';
@@ -56,7 +56,7 @@ export const SoundLibraryView: React.FC = () => {
           {filtered.map((sound, idx) => {
             const isPreviewing = previewingSoundId === sound.id;
             const existingLayer = layers.find((l) => l.soundId === sound.id);
-            const inMixer = Boolean(existingLayer);
+            const inMixer = Boolean(existingLayer?.enabled);
             const defaultPct = Math.round(sound.defaultVolume * 100);
 
             return (
@@ -93,12 +93,21 @@ export const SoundLibraryView: React.FC = () => {
                         variant={inMixer ? 'tinted' : 'secondary'}
                         size="sm"
                         aria-pressed={inMixer}
+                        aria-label={inMixer ? `Remove ${sound.name}` : `Add ${sound.name}`}
                         data-testid={`sound-toggle-${sound.id}`}
-                        onClick={() => (existingLayer ? removeLayer(existingLayer.id) : addLayer(sound.id))}
-                        className="min-w-[92px]"
+                        onClick={() =>
+                          inMixer && existingLayer ? removeLayer(existingLayer.id) : addLayer(sound.id)
+                        }
+                        className="min-w-[104px]"
                       >
-                        {inMixer ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                        <span>{inMixer ? 'In Mix' : 'Add'}</span>
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+                          {inMixer ? (
+                            <Minus className="h-4 w-4" strokeWidth={2.6} />
+                          ) : (
+                            <Plus className="h-4 w-4" strokeWidth={2.6} />
+                          )}
+                        </span>
+                        <span>{inMixer ? 'Remove' : 'Add'}</span>
                       </IOSButton>
                     </div>
                   </div>
