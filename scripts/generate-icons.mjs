@@ -26,23 +26,26 @@ await png(512).toFile('public/pwa-512x512.png');
 await (await maskable(512)).toFile('public/pwa-maskable-512x512.png');
 await png(180).toFile('public/apple-touch-icon.png');
 await pngLight(192).toFile('public/favicon-light.png');
-// Favicons: tighter centre crop (680/1024) so wave+pearl stay bold at
-// 16-32px tab size (full icon turned to grey noise); slight sharpen.
-// Versioned filenames (v114) bust stubborn browser favicon caches.
+// Favicons: SYMBOL ONLY (M + pearl, transparent, no box/squircle) —
+// user order v1.1.5, Infinall-style tab icon. Dark tab = plain symbol;
+// light tab = same symbol with subtle dark outline (symbol-source-light)
+// so pearl/cyan stay readable on a white tab bar.
+// Versioned filenames (v115) bust stubborn browser favicon caches.
+const SYMBOL = 'assets/symbol-source.png';
+const SYMBOL_LIGHT = 'assets/symbol-source-light.png';
 const favicon = (src, size) =>
   sharp(src)
-    .extract({ left: 172, top: 172, width: 680, height: 680 })
-    .resize(size, size)
+    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .sharpen({ sigma: 0.6 })
     .png(PNG_OPTS);
 for (const size of [16, 32, 48]) {
-  await favicon(SRC, size).toFile(`public/favicon-v114-${size}x${size}.png`);
-  await favicon(SRC_LIGHT, size).toFile(`public/favicon-light-v114-${size}x${size}.png`);
+  await favicon(SYMBOL, size).toFile(`public/favicon-v115-${size}x${size}.png`);
+  await favicon(SYMBOL_LIGHT, size).toFile(`public/favicon-light-v115-${size}x${size}.png`);
 }
-// favicon.ico (16+32+48 PNG frames) for clients that request /favicon.ico.
+// favicon.ico (16+32+48 transparent PNG frames) for /favicon.ico clients.
 {
   const frames = [];
-  for (const size of [16, 32, 48]) frames.push({ size, buf: await favicon(SRC, size).toBuffer() });
+  for (const size of [16, 32, 48]) frames.push({ size, buf: await favicon(SYMBOL, size).toBuffer() });
   const header = Buffer.alloc(6 + frames.length * 16);
   header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(frames.length, 4);
   let offset = header.length;

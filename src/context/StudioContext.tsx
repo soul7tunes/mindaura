@@ -253,7 +253,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // Pearl Teal (light).
     const favicon = document.querySelector<HTMLLinkElement>('link#app-favicon');
     if (favicon) {
-      favicon.href = systemPrefersDark ? '/favicon-v114-48x48.png' : '/favicon-light-v114-48x48.png';
+      favicon.href = systemPrefersDark ? '/favicon-v115-48x48.png' : '/favicon-light-v115-48x48.png';
     }
     if (settings.reducedMotion) {
       document.documentElement.classList.add('reduced-motion');
