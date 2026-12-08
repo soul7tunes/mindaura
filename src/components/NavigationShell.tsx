@@ -110,6 +110,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
 
   // Scroll-spy: IntersectionObserver (no scroll listeners) tracks the
   // sub-section currently in view inside the scrollable main area.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: section change must re-observe the new view's sections
   useEffect(() => {
     const main = mainRef.current;
     if (!main || isImmersive) return;
@@ -130,7 +131,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
         },
         { root: main, rootMargin: '-25% 0px -60% 0px', threshold: 0 },
       );
-      sections.forEach((el) => observer?.observe(el));
+      sections.forEach((el) => { observer?.observe(el); });
       return true;
     };
     // Lazy views mount after a tick; retry briefly until sections exist.
