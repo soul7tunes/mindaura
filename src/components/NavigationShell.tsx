@@ -111,7 +111,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
       <div aria-hidden="true" data-testid="analog-noise-layer" className="analog-noise-layer" />
 
       {/* Desktop Monochrome Glass Sidebar */}
-      <aside className="relative z-10 hidden lg:flex lg:w-[272px] lg:shrink-0 lg:flex-col lg:sticky lg:top-0 lg:h-screen bg-[var(--ios-bg-system)]/90 shadow-[inset_-1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-2xl px-4 py-5 justify-between theme-morph">
+      <aside className="ma-sidebar relative z-10 hidden lg:flex lg:w-[272px] lg:shrink-0 lg:flex-col lg:sticky lg:top-0 lg:h-screen bg-[var(--ios-bg-system)]/90 shadow-[inset_-1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-2xl px-4 py-5 justify-between theme-morph">
         <div className="space-y-5">
           {/* App Brand Header */}
           <motion.button
@@ -124,8 +124,8 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
             }}
             className="flex w-full min-h-[44px] items-center gap-3 rounded-[12px] p-2 text-left hover:bg-white/5 cursor-pointer"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_0_0_1px_rgba(255,255,255,0.05)]">
-              <Activity className="h-5 w-5 theme-morph" style={{ color: 'var(--env-accent-primary)' }} strokeWidth={2.1} />
+            <div className="ma-logo-tile flex h-10 w-10 items-center justify-center rounded-[12px]">
+              <Activity className="h-5 w-5 theme-morph" strokeWidth={2.1} />
             </div>
             <div className="min-w-0">
               <div className="ios-headline text-white leading-tight">MindAura</div>
@@ -154,7 +154,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                   }}
                   className={`flex w-full min-h-[44px] items-center gap-3 rounded-[11px] px-3 py-2 text-[15px] font-medium cursor-pointer theme-morph ${
                     active
-                      ? 'bg-white/[0.10] text-white specular-sheen'
+                      ? 'ma-nav-active text-white specular-sheen'
                       : 'text-white/65 hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >
@@ -233,8 +233,8 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
         />
         <div className="relative z-10 flex min-h-[48px] items-center justify-between px-4 pb-1.5 pointer-events-auto">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--ios-bg-tertiary)]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_0_0_1px_rgba(255,255,255,0.05)]">
-              <Activity className="h-4 w-4 theme-morph" style={{ color: 'var(--env-accent-primary)' }} strokeWidth={2.2} />
+            <div className="ma-logo-tile flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]">
+              <Activity className="h-4 w-4 theme-morph" strokeWidth={2.2} />
             </div>
             <motion.span
               style={{ opacity: stickyTitleOpacity, y: stickyTitleY }}

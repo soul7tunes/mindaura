@@ -89,7 +89,7 @@ export const HomeView: React.FC = () => {
       />
 
       {/* Primary Hero Session Card (Endel Monochrome + Active Frequency Accent) */}
-      <section className="ios-card space-y-5 ma-reveal">
+      <section className="ios-card ma-hero space-y-5 ma-reveal">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5 min-w-0">
             <div

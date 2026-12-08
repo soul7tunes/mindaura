@@ -311,7 +311,7 @@ export const RhythmMini3D: React.FC<RhythmMini3DProps> = ({ band, reducedMotion 
       data-rhythm={band}
       aria-hidden="true"
       tabIndex={-1}
-      className="h-[48px] w-[64px] shrink-0 rounded-[8px] bg-black/45 border border-white/10"
+      className="h-[48px] w-[64px] shrink-0 rounded-[12px]"
     />
   );
 };
