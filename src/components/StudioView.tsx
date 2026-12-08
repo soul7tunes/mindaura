@@ -534,7 +534,7 @@ export const StudioView: React.FC = () => {
           </section>
 
           {/* Real-Time Visualizer Card */}
-          <section className="ios-card space-y-3 lg:col-span-6 flex flex-col justify-between">
+          <section className="ios-card space-y-3 lg:col-span-6 flex min-h-0 flex-col">
             <div className="flex items-center justify-between">
               <h2 className="ios-headline text-white">Signal Monitor</h2>
               <span className="ios-caption text-white/55">Web Audio AnalyserNode</span>
@@ -548,6 +548,8 @@ export const StudioView: React.FC = () => {
               reducedMotion={settings.reducedMotion}
               lightweight={settings.lightweightVisualizer}
               status={status}
+              idleTitle={sessionName}
+              idleSubtitle={`${currentBandInfo.name} · ${targetHz.toFixed(1)} Hz · ${durationMinutes} min`}
             />
           </section>
         </div>

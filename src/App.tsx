@@ -34,7 +34,7 @@ const LazySection: React.FC<{
       (entries) => {
         if (entries[0]?.isIntersecting) setMounted(true);
       },
-      { rootMargin: '700px 0px', threshold: 0 },
+      { rootMargin: '1400px 0px', threshold: 0 },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -47,21 +47,31 @@ const LazySection: React.FC<{
       data-ma-section={id}
       data-testid={`section-${id}`}
       aria-label={label}
-      className={id === 'home' ? '' : 'mt-16'}
+      className={id === 'home' ? '' : 'ma-section-divider mt-10 sm:mt-12'}
     >
       {mounted ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[60vh] items-center justify-center" aria-hidden="true">
-              <span className="ios-caption text-white/50">{label}…</span>
+            <div className="ma-skeleton-wrap" aria-hidden="true">
+              <div className="ma-skeleton h-8 w-44" />
+              <div className="ma-skeleton h-40 w-full" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="ma-skeleton h-32" />
+                <div className="ma-skeleton h-32" />
+              </div>
             </div>
           }
         >
           {children}
         </Suspense>
       ) : (
-        <div className="flex min-h-[70vh] items-start pt-2" aria-hidden="true">
+        <div className="ma-skeleton-wrap" aria-hidden="true">
           <h2 className="ios-title2 text-white/70">{label}</h2>
+          <div className="ma-skeleton h-40 w-full" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="ma-skeleton h-32" />
+            <div className="ma-skeleton h-32" />
+          </div>
         </div>
       )}
     </section>

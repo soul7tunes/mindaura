@@ -376,7 +376,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
         ref={mainRef}
         id="ma-main-scroll"
         data-testid="main-scroll"
-        className="relative z-10 flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain scroll-smooth pt-[114px] lg:pt-0 pb-ios-tabbar lg:pb-28 touch-pan-y"
+        className="relative z-10 flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain scroll-smooth pt-[114px] lg:pt-0 pb-ios-tabbar lg:pb-16 touch-pan-y"
         style={{ touchAction: 'pan-y' }}
       >
         <div className="mx-auto w-full max-w-[1160px] px-4 py-3 sm:px-6 lg:px-8 lg:py-7">

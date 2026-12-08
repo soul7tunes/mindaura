@@ -18,6 +18,8 @@ interface AudioVisualizerProps {
   compact?: boolean;
   immersive?: boolean;
   showControls?: boolean;
+  idleTitle?: string;
+  idleSubtitle?: string;
 }
 
 const VISUALIZER_LABELS: Array<{ id: VisualizerMode; label: string }> = [
@@ -87,6 +89,8 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
   compact = false,
   immersive = false,
   showControls = true,
+  idleTitle,
+  idleSubtitle,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -241,6 +245,23 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
       ctx.fillStyle = breathGrad;
       ctx.fillRect(0, 0, w, h);
 
+      // Ambient aurora ribbons: panel stays alive even when idle.
+      ctx.save();
+      for (let r = 0; r < 3; r++) {
+        ctx.beginPath();
+        const yBase = h * (0.3 + r * 0.18);
+        for (let i = 0; i <= 48; i++) {
+          const x = (i / 48) * w;
+          const y = yBase + Math.sin((i / 48) * Math.PI * 2.4 + t * (0.35 + r * 0.13) + r * 1.7) * h * 0.07;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = r === 1 ? `${palette.highlight}2E` : `${palette.primary}24`;
+        ctx.lineWidth = h * 0.09;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+      ctx.restore();
+
       const currentMode = modeRef.current;
       const bins = smoothedBinsRef.current;
       const softGlowBlur = reducedRef.current ? 0 : (10 + sm.bassGlow * 26) * mult;
@@ -265,7 +286,8 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
           const binIdx = freqData
             ? Math.min(freqData.length - 1, Math.floor(Math.pow(i / bars, 1.75) * (freqData.length * 0.45)))
             : i;
-          const rawVal = freqData && isPlaying ? freqData[binIdx] / 255 : 0.035;
+          const rawVal = freqData && isPlaying ? freqData[binIdx] / 255
+            : 0.16 + 0.3 * Math.pow(0.5 + 0.5 * Math.sin(i * 0.42 - t * 1.6), 2) * (0.45 + 0.55 * Math.sin((i / bars) * Math.PI));
           bins[i] = lerp(bins[i], rawVal, smoothFactor);
           const barH = Math.max(3, bins[i] * maxH * mult);
           const x = startX + i * barW;
@@ -321,7 +343,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         const drawSamples = Math.floor(len * 0.5);
         for (let i = 0; i < drawSamples; i += step) {
           const idx = (trigger + i) % len;
-          const v = timeData && isPlaying ? (timeData[idx] - 128) / 128 : Math.sin((i / drawSamples) * Math.PI * 4 + t) * 0.06;
+          const v = timeData && isPlaying ? (timeData[idx] - 128) / 128 : Math.sin((i / drawSamples) * Math.PI * 4 + t) * 0.22 + Math.sin((i / drawSamples) * Math.PI * 9 - t * 1.4) * 0.08;
           const x = (i / drawSamples) * w;
           const y = cy + v * (h * 0.34) * mult;
           if (i === 0) ctx.moveTo(x, y);
@@ -469,7 +491,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
           for (let i = 0; i <= pts; i++) {
             const x = (i / pts) * w;
             const bin = freqData ? Math.floor((i / pts) * (freqData.length * 0.2)) : i;
-            const rawAmp = freqData && isPlaying ? freqData[bin] / 255 : 0.04;
+            const rawAmp = freqData && isPlaying ? freqData[bin] / 255 : 0.22 + 0.18 * Math.sin(i * 0.35 + t + l);
             const bufIdx = (i + l * 17) % bins.length;
             bins[bufIdx] = lerp(bins[bufIdx], rawAmp, smoothFactor);
             const wave =
@@ -531,17 +553,17 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
     ? 'h-full w-full'
     : compact
     ? 'h-48 sm:h-56 w-full'
-    : 'h-64 sm:h-72 lg:h-80 w-full';
+    : 'absolute inset-0 h-full w-full';
 
   return (
     <div
       ref={containerRef}
       data-testid="signal-monitor-container"
-      className={`relative overflow-hidden rounded-[12px] bg-[#060608] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${
+      className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-[#060608] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${
         immersive ? 'h-full w-full rounded-none shadow-none' : ''
       }`}
     >
-      <div className="relative">
+      <div className={compact ? "immersive-dark relative" : "immersive-dark relative min-h-[16rem] flex-1 sm:min-h-[18rem]"}>
         <canvas
           ref={canvasRef}
           data-testid="audio-visualizer-canvas"
@@ -550,6 +572,14 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         />
         {/* 3% Subtle Analog Film Grain Overlay */}
         <div aria-hidden="true" data-testid="visualizer-noise-layer" className="visualizer-noise-overlay" />
+        {status !== 'playing' && !immersive && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6"><div className="flex flex-col items-center gap-1 rounded-2xl bg-black/45 px-5 py-3 text-center backdrop-blur-md ring-1 ring-white/10">
+            <span className="ios-caption font-semibold uppercase tracking-[0.18em] text-white/55">Ready</span>
+            {idleTitle && <span className="font-display-serif text-[22px] leading-tight text-white/92">{idleTitle}</span>}
+            {idleSubtitle && <span className="ios-caption text-white/60">{idleSubtitle}</span>}
+            <span className="mt-1 rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-white/85 ring-1 ring-white/15">▶ Play to start</span>
+          </div></div>
+        )}
       </div>
 
       {showControls && !immersive && (
