@@ -1,14 +1,26 @@
-// Regenerates all PNG icons/splash screens from public/icon.svg.
-// Binary PNGs are not committed (snapshot-push limit); CI runs this before building.
+// Regenerates all PNG icons/splash screens from public/icon-source.png
+// (Icon 13 "Sapphire Crystal", cropped edge-to-edge to the squircle).
+// CI runs this before building the APK; the same PNGs are committed for
+// the Cloudflare website build.
 import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
 
-const svg = 'public/icon.svg';
-const png = (size) => sharp(svg, { density: 300 }).resize(size, size).png();
+const SRC = 'public/icon-source.png';
+const NAVY = '#01061F';
+const png = (size) => sharp(SRC).resize(size, size).png();
+
+// Maskable: safe-zone padding (icon at 80%) on matching dark navy.
+async function maskable(size) {
+  const inner = Math.round(size * 0.8);
+  const icon = await png(inner).toBuffer();
+  return sharp({
+    create: { width: size, height: size, channels: 4, background: NAVY },
+  }).composite([{ input: icon, gravity: 'centre' }]).png();
+}
 
 await png(192).toFile('public/pwa-192x192.png');
 await png(512).toFile('public/pwa-512x512.png');
-await png(512).toFile('public/pwa-maskable-512x512.png');
+await (await maskable(512)).toFile('public/pwa-maskable-512x512.png');
 await png(180).toFile('public/apple-touch-icon.png');
 
 const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
@@ -38,9 +50,9 @@ for (const [folder, [w, h]] of Object.entries(splashes)) {
   await mkdir(dir, { recursive: true });
   const iconSize = Math.floor(Math.min(w, h) / 2);
   const icon = await png(iconSize).toBuffer();
-  await sharp({ create: { width: w, height: h, channels: 4, background: '#060913' } })
+  await sharp({ create: { width: w, height: h, channels: 4, background: NAVY } })
     .composite([{ input: icon, gravity: 'centre' }])
     .png()
     .toFile(`${dir}/splash.png`);
 }
-console.log('Icons and splash screens generated from public/icon.svg');
+console.log('Icons and splash screens generated from public/icon-source.png (Sapphire Crystal)');
