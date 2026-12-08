@@ -2,6 +2,8 @@
 
 **Tagline:** Your Mind. Your Rhythm.
 
+**Live website:** https://mindaura.pages.dev (auto-deploys from `main` via Cloudflare Pages)
+
 MindAura is a local-first Progressive Web App (PWA) and Web Audio API synthesis studio for exploring stereo binaural beats, amplitude-modulated isochronic tones, pure reference waveforms, and 13 procedurally synthesized ambient soundscapes.
 
 ## Key Capabilities
