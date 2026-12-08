@@ -547,7 +547,7 @@ export class AmbientSynthesizer {
       dispose: () => {
         if (disposed) return;
         disposed = true;
-        intervals.forEach((id) => window.clearInterval(id));
+        intervals.forEach((id) => { window.clearInterval(id); });
         const now = ctx.currentTime;
         try {
           masterLayerGain.gain.cancelScheduledValues(now);

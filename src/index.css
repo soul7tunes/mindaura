@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-900.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/plus-jakarta-sans.woff2") format("woff2"); font-weight: 500 800; font-display: swap; }
+
+
 @layer base {
   :root {
     --font-ios: "SF Pro Display", "Satoshi", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
@@ -115,7 +121,7 @@
     --ios-separator: rgba(24, 24, 36, 0.09);
     --ios-label: #17171E;
     --ios-label-secondary: rgba(32, 32, 44, 0.68);
-    --ios-label-tertiary: rgba(32, 32, 44, 0.48);
+    --ios-label-tertiary: rgba(32, 32, 44, 0.64);
     --env-bg-deep: #F4F2EE;
     --env-bg-tint: #EFECE6;
     --env-tint-surface: rgba(14, 116, 144, 0.10);
@@ -446,15 +452,15 @@
 /* Pearl Light overrides: remap dark-era utilities to light pairing.   */
 /* Immersive stays dark by design (.immersive-dark subtree exempt).    */
 /* ------------------------------------------------------------------ */
-[data-surface-theme="pearl-light"] .ios-card,
-[data-surface-theme="pearl-light"] .ios-card-grouped {
+[data-surface-theme="pearl-light"] .ios-card:not(.immersive-dark *),
+[data-surface-theme="pearl-light"] .ios-card-grouped:not(.immersive-dark *) {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     inset 0 0 0 1px rgba(24, 24, 36, 0.05),
     0 8px 24px rgba(58, 52, 40, 0.07);
 }
 
-[data-surface-theme="pearl-light"] .ios-liquid-glass {
+[data-surface-theme="pearl-light"] .ios-liquid-glass:not(.immersive-dark *) {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 246, 241, 0.88) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
@@ -462,17 +468,17 @@
     0 14px 36px rgba(58, 52, 40, 0.14);
 }
 
-[data-surface-theme="pearl-light"] .ios-tab-bar {
+[data-surface-theme="pearl-light"] .ios-tab-bar:not(.immersive-dark *) {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(246, 244, 239, 0.94) 100%);
   box-shadow: inset 0 1px 0 rgba(24, 24, 36, 0.07), 0 -8px 28px rgba(58, 52, 40, 0.08);
 }
 
-[data-surface-theme="pearl-light"] .ios-nav-header-blur {
+[data-surface-theme="pearl-light"] .ios-nav-header-blur:not(.immersive-dark *) {
   background: linear-gradient(180deg, rgba(244, 242, 238, 0.88) 0%, rgba(244, 242, 238, 0.72) 100%);
   box-shadow: inset 0 -1px 0 rgba(24, 24, 36, 0.07);
 }
 
-[data-surface-theme="pearl-light"] .specular-sheen {
+[data-surface-theme="pearl-light"] .specular-sheen:not(.immersive-dark *) {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
     inset 0 -1px 0 rgba(24, 24, 36, 0.06),
@@ -580,3 +586,27 @@
 /* Pearl: semantic status text contrast */
 [data-surface-theme="pearl-light"] [class*="text-[#30D158]"] { color: #1F7A38; }
 [data-surface-theme="pearl-light"] [class*="text-[#FF453A]"] { color: var(--ios-red); }
+
+/* Consistent keyboard focus visibility (a11y audit fix). */
+:focus-visible {
+  outline: 2px solid var(--env-accent-primary, #64d2ff);
+  outline-offset: 2px;
+}
+
+/* Immersive dock: always dark glass with light text (contrast pair),
+   regardless of surface theme. Regression fix: pearl remap turned the
+   pill light while its text stayed white. */
+.immersive-dark .ios-liquid-glass {
+  background: linear-gradient(180deg, rgba(38, 38, 48, 0.72) 0%, rgba(18, 18, 24, 0.78) 100%);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 14px 36px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+.immersive-dark .ios-liquid-glass .text-white,
+.immersive-dark .ios-liquid-glass [class*="text-white/"] {
+  color: #FFFFFF;
+}

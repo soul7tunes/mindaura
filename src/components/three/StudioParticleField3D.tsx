@@ -254,8 +254,10 @@ export const StudioParticleField3D: React.FC<StudioParticleField3DProps> = ({
     let t = 0;
     const draw = () => {
       t += 0.015;
-      const w = (canvas.width = canvas.clientWidth || 320);
-      const h = (canvas.height = canvas.clientHeight || 240);
+      canvas.width = canvas.clientWidth || 320;
+      const w = canvas.width;
+      canvas.height = canvas.clientHeight || 240;
+      const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
       const color = THEME_META[themeRef.current].primary;
       ctx.fillStyle = color;

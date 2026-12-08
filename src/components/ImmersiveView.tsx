@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
@@ -10,7 +10,9 @@ import {
   IOS_TAP_GESTURE,
 } from './ios/IOSSpringControls';
 import { ScrollWheelNumber } from './ios/ScrollWheelNumber';
-import { ImmersiveScene3D } from './three/ImmersiveScene3D';
+const ImmersiveScene3D = lazy(() =>
+  import('./three/ImmersiveScene3D').then((m) => ({ default: m.ImmersiveScene3D }))
+);
 
 export const ImmersiveView: React.FC = () => {
   const {
@@ -155,12 +157,14 @@ export const ImmersiveView: React.FC = () => {
       className="immersive-dark relative h-screen w-full overflow-hidden bg-[#040406] text-white select-none"
     >
       {/* Fullscreen Three.js 3D Audio-Reactive Sphere + Orbiting Particles */}
-      <ImmersiveScene3D
-        theme={activeTheme}
-        targetHz={targetHz}
-        status={status}
-        reducedMotion={settings.reducedMotion}
-      />
+      <Suspense fallback={null}>
+        <ImmersiveScene3D
+          theme={activeTheme}
+          targetHz={targetHz}
+          status={status}
+          reducedMotion={settings.reducedMotion}
+        />
+      </Suspense>
 
       {/* Minimalist Top-Right Thick Semi-Transparent Exit "X" (SF Symbols Style, 62px Safe Area) */}
       <div

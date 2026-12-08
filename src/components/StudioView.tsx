@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   BookmarkPlus,
@@ -31,7 +31,9 @@ import {
   IOS_SPRING_RELEASE,
   IOS_TAP_GESTURE,
 } from './ios/IOSSpringControls';
-import { StudioParticleField3D } from './three/StudioParticleField3D';
+const StudioParticleField3D = lazy(() =>
+  import('./three/StudioParticleField3D').then((m) => ({ default: m.StudioParticleField3D }))
+);
 
 const METHOD_OPTIONS: Array<{ id: AudioMethod; label: string }> = [
   { id: 'binaural', label: 'Binaural' },
@@ -133,12 +135,14 @@ export const StudioView: React.FC = () => {
     <AccordionGroup onAnyExpand={dismissOnboardingTooltip}>
       <div className="relative space-y-6">
         {/* Subtle Background Three.js 3D Particle Field */}
-        <StudioParticleField3D
-          theme={activeTheme}
-          targetHz={targetHz}
-          status={status}
-          reducedMotion={settings.reducedMotion}
-        />
+        <Suspense fallback={null}>
+          <StudioParticleField3D
+            theme={activeTheme}
+            targetHz={targetHz}
+            status={status}
+            reducedMotion={settings.reducedMotion}
+          />
+        </Suspense>
 
         {/* Top iOS 26 Large Title + Quick Actions */}
         <div className="relative z-10">

@@ -17,13 +17,13 @@ MindAura is a local-first Progressive Web App (PWA) and Web Audio API synthesis 
 - **7-Mode Audio-Reactive Visualizer**: Frequency Spectrum, Waveform Oscilloscope, Circular Audio Waves, Particle Field, Glowing Central Sphere, Fluid Wave, and Cosmic Visualization driven directly by the Web Audio `AnalyserNode` (`fftSize = 2048`).
 - **Dynamic Visual Environments & Immersive Mode**: Artistic Delta, Theta, Alpha, Beta, and Gamma themes plus a distraction-free fullscreen Immersive listening view.
 - **Science & Education Center**: Transparent breakdown of EEG bands (`0.5–100 Hz`), acoustic physics, established auditory steady-state findings vs. mixed cognitive evidence, safe listening guidance, and peer-reviewed references.
-- **Offline-Capable PWA**: Configured with `vite-plugin-pwa`, Workbox precaching, Web App Manifest, and custom SVG/PNG icons.
+- **Offline-Capable PWA**: Configured with `vite-plugin-pwa`, Workbox precaching, Web App Manifest, and custom PNG icons.
 
 ## Local Development & Testing
 
 ```bash
-npm install
-npx --yes tsx --test src/utils/audioMath.test.ts
+npm ci
+npm test
 npm run lint
 npm run build
 npm run dev
@@ -31,7 +31,7 @@ npm run dev
 
 ## Static Deployment
 
-MindAura requires no backend, database, or paid APIs. Build the static bundle and deploy `dist/` to any HTTPS static host (Cloudflare Pages, Netlify, Vercel, GitHub Pages, or Firebase Hosting):
+MindAura requires no backend, database, or paid APIs. Build the static bundle and deploy `dist/` to an HTTPS static host that honours `public/_headers`/`_redirects` (Cloudflare Pages — the live host — or Netlify):
 
 ```bash
 npm run build
@@ -56,7 +56,7 @@ cd android && ./gradlew assembleDebug
 # APK: android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Requires Node 22, JDK 17, and the Android SDK (platform 37 / build-tools 37).
+Requires Node 24, JDK 21, and the Android SDK (platform 37 / build-tools 37).
 
 ### GitHub Actions
 

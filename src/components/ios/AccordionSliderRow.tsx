@@ -146,6 +146,8 @@ export const AccordionSliderRow: React.FC<AccordionSliderRowProps> = ({
       {/* Closed / Header Row: Label, optional toggle, current value, Chevron */}
       <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[54px]">
         {leadingSlot && (
+          // biome-ignore lint/a11y/noStaticElementInteractions: click shield only
+          // biome-ignore lint/a11y/useKeyWithClickEvents: click shield only
           <div
             className="shrink-0"
             onClick={(e) => e.stopPropagation()}

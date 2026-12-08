@@ -1,1 +1,7 @@
+/assets/* /404.html 404
+/*.png /404.html 404
+/*.js /404.html 404
+/*.css /404.html 404
+/*.json /404.html 404
+/*.webmanifest /404.html 404
 /* /index.html 200

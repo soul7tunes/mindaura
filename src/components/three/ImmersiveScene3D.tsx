@@ -380,8 +380,10 @@ export const ImmersiveScene3D: React.FC<ImmersiveScene3DProps> = ({
     let t = 0;
     const draw = () => {
       t += 0.02;
-      const w = (canvas.width = canvas.clientWidth || 400);
-      const h = (canvas.height = canvas.clientHeight || 400);
+      canvas.width = canvas.clientWidth || 400;
+      const w = canvas.width;
+      canvas.height = canvas.clientHeight || 400;
+      const h = canvas.height;
       const meta = THEME_META[themeRef.current];
       ctx.fillStyle = meta.bgPrimary;
       ctx.fillRect(0, 0, w, h);

@@ -253,7 +253,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // Champagne Pearl (light).
     const favicon = document.querySelector<HTMLLinkElement>('link#app-favicon');
     if (favicon) {
-      favicon.href = systemPrefersDark ? '/pwa-192x192.png' : '/favicon-light.png';
+      favicon.href = systemPrefersDark ? '/favicon-48x48.png' : '/favicon-light-48x48.png';
     }
     if (settings.reducedMotion) {
       document.documentElement.classList.add('reduced-motion');
@@ -377,14 +377,23 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } else if (remainingSeconds <= 0) {
       setRemainingSeconds(durationMinutes * 60);
     }
-    await mindAuraEngine.play(buildSnapshot());
-    setStatus('playing');
+    try {
+      await mindAuraEngine.play(buildSnapshot());
+      setStatus('playing');
+    } catch (error) {
+      console.error('MindAura playback failed to start', error);
+      setStatus('stopped');
+    }
   }, [previewingSoundId, clearSleepFadeState, status, remainingSeconds, durationMinutes, buildSnapshot]);
 
   const pauseSession = useCallback(async () => {
     clearSleepFadeState();
-    await mindAuraEngine.pause();
-    setStatus('paused');
+    try {
+      await mindAuraEngine.pause();
+      setStatus('paused');
+    } catch (error) {
+      console.error('MindAura pause failed', error);
+    }
   }, [clearSleepFadeState]);
 
   const stopSession = useCallback(() => {
@@ -622,11 +631,17 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         volume: l.volume,
       }))
     );
-  }, [initialPreset]);
+    // initialPreset is a stable module-level preset object.
+  }, []);
 
   const togglePreviewSound = useCallback(async (soundId: SoundId) => {
-    const active = await mindAuraEngine.toggleSoundPreview(soundId, 0.35);
-    setPreviewingSoundId(active);
+    try {
+      const active = await mindAuraEngine.toggleSoundPreview(soundId, 0.35);
+      setPreviewingSoundId(active);
+    } catch (error) {
+      console.error('MindAura sound preview failed', error);
+      setPreviewingSoundId(null);
+    }
   }, []);
 
   useEffect(() => {

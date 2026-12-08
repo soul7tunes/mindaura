@@ -74,7 +74,6 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
     activeBand,
     activeTheme,
     remainingSeconds,
-    settings,
     resolvedSurfaceTheme,
   } = useStudio();
 

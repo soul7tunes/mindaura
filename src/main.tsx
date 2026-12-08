@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import './index.css';
 
 if ('serviceWorker' in navigator) {
@@ -10,11 +11,16 @@ if ('serviceWorker' in navigator) {
     onOfflineReady() {
       // Service worker precached static assets for offline audio synthesis
     },
+    onRegisterError(error) {
+      console.error('MindAura service worker registration failed', error);
+    },
   });
 }
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>
 );

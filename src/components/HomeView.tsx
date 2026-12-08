@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   AudioWaveform,
@@ -22,9 +22,20 @@ import {
   IOS_SPRING_RELEASE,
   IOS_TAP_GESTURE,
 } from './ios/IOSSpringControls';
-import { RhythmMini3D } from './three/RhythmMini3D';
+const RhythmMini3D = lazy(() =>
+  import('./three/RhythmMini3D').then((m) => ({ default: m.RhythmMini3D }))
+);
 
 export const HomeView: React.FC = () => {
+  const [show3d, setShow3d] = useState(false);
+  useEffect(() => {
+    const idle = window.requestIdleCallback?.(() => setShow3d(true), { timeout: 2500 });
+    const timer = idle === undefined ? window.setTimeout(() => setShow3d(true), 1200) : undefined;
+    return () => {
+      if (idle !== undefined) window.cancelIdleCallback?.(idle);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
   const {
     setSection,
     enterImmersive,
@@ -184,7 +195,9 @@ export const HomeView: React.FC = () => {
                       {band.rangeLabel}
                     </div>
                   </div>
-                  <RhythmMini3D band={band.id} reducedMotion={settings.reducedMotion} />
+                  <Suspense fallback={<div aria-hidden="true" style={{ width: 64, height: 48 }} />}>
+                    {show3d ? <RhythmMini3D band={band.id} reducedMotion={settings.reducedMotion} /> : null}
+                  </Suspense>
                 </div>
 
                 <p

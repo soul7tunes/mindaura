@@ -128,12 +128,6 @@ export const ASSET_LICENSE_REGISTER: AssetLicenseRecord[] = [
     usage: 'Real-time stereo synthesis & amplitude modulation',
   },
   {
-    asset: 'Hero Acoustic Sculpture Visual',
-    origin: 'Generated project asset (src/assets/images/)',
-    license: 'Project-owned generated media',
-    usage: 'Home screen hero backdrop',
-  },
-  {
     asset: 'UI Iconography (Lucide React)',
     origin: 'lucide-react open-source icon library',
     license: 'ISC License',

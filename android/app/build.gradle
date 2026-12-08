@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "com.mindaura.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 3
-        versionName "1.1.0"
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 4
+        versionName "1.1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -43,6 +44,9 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (System.getenv("MINDAURA_KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
+            } else if (System.getenv("CI")) {
+                // Never silently ship an unsigned release from CI.
+                throw new GradleException("MINDAURA_KEYSTORE_PATH is not set; refusing unsigned CI release build")
             }
         }
     }

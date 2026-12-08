@@ -85,9 +85,9 @@ export const ScienceCenterView: React.FC = () => {
                       <div className="px-4 pb-4 space-y-2.5 border-t border-white/10 pt-3">
                         <p className="ios-subhead font-medium text-white/85">{sec.summary}</p>
                         <ul className="space-y-2">
-                          {sec.details.map((d, i) => (
+                          {sec.details.map((d) => (
                             <li
-                              key={i}
+                              key={d}
                               className="ios-subhead text-white/70 pl-3 border-l-2 border-[var(--env-accent-primary)]/45 theme-morph"
                             >
                               {d}

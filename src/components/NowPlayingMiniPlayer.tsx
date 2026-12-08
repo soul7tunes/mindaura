@@ -74,7 +74,7 @@ export const NowPlayingMiniPlayer: React.FC = () => {
           whileTap={IOS_TAP_GESTURE}
           transition={IOS_SPRING_RELEASE}
           onClick={handleOpenStudio}
-          aria-label={`Open Studio (${bandInfo.name} ${targetHz.toFixed(1)} Hz)`}
+          aria-label={`${bandInfo.name} ${targetHz.toFixed(1)} Hz, open Studio`}
           className="flex flex-1 min-w-0 items-center gap-2.5 text-left min-h-[44px] rounded-[9px] px-1 -mx-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           <span
@@ -110,6 +110,8 @@ export const NowPlayingMiniPlayer: React.FC = () => {
         </motion.button>
 
         {/* Controls (Never propagate click to open Studio) */}
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: click shield only; inner controls are real buttons */}
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: click shield only */}
         <div
           data-mini-control="true"
           onClick={(e) => e.stopPropagation()}
@@ -120,7 +122,7 @@ export const NowPlayingMiniPlayer: React.FC = () => {
             type="button"
             data-testid="mini-player-volume-toggle"
             aria-expanded={volumeOpen}
-            aria-label="Toggle compact volume control"
+            aria-label={`${volumePct}% volume, toggle compact volume control`}
             whileTap={IOS_TAP_GESTURE}
             transition={IOS_SPRING_RELEASE}
             onClick={() => {

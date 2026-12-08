@@ -25,3 +25,7 @@ android/capacitor-cordova-android-plugins/
 *.jks
 
 screenshots/
+icon-options/
+*.pem
+*.key
+google-services.json
