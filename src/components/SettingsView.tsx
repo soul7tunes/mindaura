@@ -10,9 +10,7 @@ import { PWAInstallButton } from './PWAInstallButton';
 
 const THEME_MODE_OPTIONS: Array<{ id: ThemeMode; label: string }> = [
   { id: 'system', label: 'System' },
-  { id: 'system-dark', label: 'Dark' },
   { id: 'midnight-black', label: 'Midnight' },
-  { id: 'dynamic-frequency', label: 'Dynamic' },
   { id: 'pearl-light', label: 'Pearl' },
 ];
 
@@ -71,15 +69,13 @@ export const SettingsView: React.FC = () => {
                     ? `System · ${systemPrefersDark ? 'Dark' : 'Pearl Light'}`
                     : settings.themeMode === 'midnight-black'
                     ? 'Midnight Black · OLED'
-                    : settings.themeMode === 'dynamic-frequency'
-                    ? `Dynamic · ${activeTheme.toUpperCase()}`
                     : settings.themeMode === 'pearl-light'
                     ? 'Pearl Light'
                     : 'Dark'}
                 </span>
               </div>
               <p className="ios-caption text-white/60">
-                System follows your device light/dark setting live. Or choose Dark, pure OLED Midnight Black, Dynamic Frequency, or Pearl Light — surfaces cross-fade over 800ms.
+                System follows your device light/dark setting live. Or choose pure OLED Midnight Black, or Pearl Light — surfaces cross-fade over 800ms.
               </p>
               <IOSSegmentedControl
                 ariaLabel="Theme"

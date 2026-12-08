@@ -31,7 +31,7 @@ export interface PersistedStudioState {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  themeMode: 'system-dark',
+  themeMode: 'system',
   themeOverride: 'auto',
   manualTheme: 'alpha',
   defaultVisualizer: 'circular',
@@ -196,7 +196,12 @@ export function loadSettings(): AppSettings {
     if (!isObj(parsed)) return DEFAULT_SETTINGS;
     const d = DEFAULT_SETTINGS;
     return {
-      themeMode: oneOf(parsed.themeMode, ['system', 'system-dark', 'midnight-black', 'dynamic-frequency', 'pearl-light'] as const, d.themeMode),
+      // Migration: removed 'dynamic-frequency' and standalone Dark
+      // ('system-dark') themes fall back to System.
+      themeMode:
+        parsed.themeMode === 'dynamic-frequency' || parsed.themeMode === 'system-dark'
+          ? 'system'
+          : oneOf(parsed.themeMode, ['system', 'midnight-black', 'pearl-light'] as const, d.themeMode),
       themeOverride: parsed.themeOverride === 'auto' ? 'auto' : oneOf(parsed.themeOverride, BANDS, 'auto'),
       manualTheme: oneOf(parsed.manualTheme, BANDS, d.manualTheme),
       defaultVisualizer: oneOf(parsed.defaultVisualizer, ['spectrum', 'oscilloscope', 'circular', 'particles', 'sphere', 'fluid', 'cosmic'] as const, d.defaultVisualizer),

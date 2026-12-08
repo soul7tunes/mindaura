@@ -102,9 +102,10 @@ export interface SessionRecord {
   completed: boolean;
 }
 
-export type ThemeMode = 'system' | 'system-dark' | 'midnight-black' | 'dynamic-frequency' | 'pearl-light';
-/** Surface theme after resolving 'system' against the device color scheme. */
-export type ResolvedSurfaceTheme = Exclude<ThemeMode, 'system'>;
+export type ThemeMode = 'system' | 'midnight-black' | 'pearl-light';
+/** Surface theme after resolving 'system' against the device color scheme.
+ * 'system-dark' is internal only (System in device-dark mode), not a selectable theme. */
+export type ResolvedSurfaceTheme = 'system-dark' | 'midnight-black' | 'pearl-light';
 
 export interface AppSettings {
   themeMode: ThemeMode;

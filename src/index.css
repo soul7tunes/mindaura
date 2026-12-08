@@ -105,12 +105,6 @@
     --env-bg-deep: #000000;
   }
 
-  [data-surface-theme="dynamic-frequency"] {
-    --ios-bg-system: var(--env-bg-tint);
-    --ios-bg-secondary: rgba(20, 20, 26, 0.88);
-    --ios-bg-tertiary: rgba(31, 31, 40, 0.92);
-    --env-bg-deep: var(--env-bg-tint);
-  }
 
   /* Pearl Light — premium soft off-white surfaces, dark labels, same accents.
      Contrast pairing: light container -> dark symbol/text, always. */

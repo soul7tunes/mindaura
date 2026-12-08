@@ -597,9 +597,6 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
-      if (patch.themeMode === 'dynamic-frequency') {
-        next.themeOverride = 'auto';
-      }
       saveSettings(next);
       if (patch.defaultVisualizer) {
         setVisualizerMode(patch.defaultVisualizer);
