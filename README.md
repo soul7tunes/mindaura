@@ -58,7 +58,24 @@ Requires Node 22, JDK 17, and the Android SDK (platform 37 / build-tools 37).
 
 ### GitHub Actions
 
-`.github/workflows/build-apk.yml` builds a signed, installable debug APK on every
-push to `main` (or via manual **Run workflow**) and uploads it as the
-`mindaura-debug-apk` artifact. Download it from the workflow run's Artifacts section
-and install it on Android (allow "install unknown apps" for your browser/file manager).
+`.github/workflows/build-apk.yml` builds the release APK on every push to
+`main` (or via manual **Run workflow**) and uploads it as the
+`mindaura-release-apk` artifact. Download it from the workflow run's Artifacts
+section and install it on Android (allow "install unknown apps" for your
+browser/file manager).
+
+### Release signing & updates
+
+Release APKs are signed with MindAura's own permanent keystore (kept outside
+this repo; CI receives it via GitHub Actions secrets `MINDAURA_KEYSTORE_B64`,
+`MINDAURA_KEYSTORE_PASSWORD`, `MINDAURA_KEY_ALIAS`, `MINDAURA_KEY_PASSWORD`).
+Certificate SHA-256 fingerprint:
+`3C:29:8A:8A:91:15:B3:CD:87:7A:2B:F9:65:E9:40:F6:E7:56:F2:D1:FC:03:87:A2:3E:D8:1C:6E:AB:00:F3:0A`
+
+- **Use the same keystore forever.** Android only installs an update over an
+  existing app when the signature matches; a new key means uninstall first
+  (and losing app data).
+- **Bump `versionCode` (and `versionName`) in `android/app/build.gradle` for
+  every release**, otherwise Android will not treat it as an update.
+- **Back up the keystore + its password somewhere safe** (password manager /
+  offline copy). If they are lost, no future build can update installed apps.

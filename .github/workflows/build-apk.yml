@@ -56,13 +56,23 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Build debug APK (signed with debug key, installable)
+      - name: Decode release keystore (permanent signing key from secrets)
+        env:
+          MINDAURA_KEYSTORE_B64: ${{ secrets.MINDAURA_KEYSTORE_B64 }}
+        run: echo "$MINDAURA_KEYSTORE_B64" | base64 -d > android/app/mindaura-release.p12
+
+      - name: Build release APK (permanent MindAura signing key)
         working-directory: android
-        run: gradle assembleDebug --stacktrace
+        env:
+          MINDAURA_KEYSTORE_PATH: ${{ github.workspace }}/android/app/mindaura-release.p12
+          MINDAURA_KEYSTORE_PASSWORD: ${{ secrets.MINDAURA_KEYSTORE_PASSWORD }}
+          MINDAURA_KEY_ALIAS: ${{ secrets.MINDAURA_KEY_ALIAS }}
+          MINDAURA_KEY_PASSWORD: ${{ secrets.MINDAURA_KEY_PASSWORD }}
+        run: gradle assembleRelease --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mindaura-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: mindaura-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error

@@ -19,5 +19,9 @@ android/app/src/main/assets/capacitor.plugins.json
 android/capacitor-cordova-android-plugins/
 *.apk
 *.aab
+# Signing keys — never commit
+*.p12
+*.keystore
+*.jks
 
 screenshots/
