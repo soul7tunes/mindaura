@@ -283,7 +283,7 @@ export const StudioParticleField3D: React.FC<StudioParticleField3DProps> = ({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-[0.30] overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 opacity-[0.16] overflow-hidden"
     >
       {rendererMode === '2d-fallback' && (
         <canvas

@@ -934,3 +934,68 @@ body::after {
 }
 @keyframes ma-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
 @media (prefers-reduced-motion: reduce) { .ma-skeleton { animation: none; } }
+
+/* v1.2.2 glass readability fix (user: "glass look jada transparent
+   hogaya hai - thoda blur karo"): stronger blur + higher surface
+   opacity on the shared glass classes only (sidebar, dock, mini-player,
+   dialogs, header, immersive dock) so background particles/shapes are
+   softened, never sharp through glass, and text stays clearly readable.
+   Cards stay solid gradient (no per-card backdrop-filter = scroll perf);
+   selected tint deepened instead of nested blur. */
+.ios-liquid-glass {
+  background-image: linear-gradient(165deg, rgba(26, 33, 60, 0.90) 0%, rgba(10, 13, 28, 0.95) 100%);
+  backdrop-filter: blur(32px) saturate(150%);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+}
+.ios-tab-bar {
+  background-image: linear-gradient(180deg, rgba(22, 28, 52, 0.93) 0%, rgba(8, 10, 24, 0.97) 100%);
+  backdrop-filter: blur(32px) saturate(150%);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+}
+.ios-nav-header-blur {
+  background-image: linear-gradient(180deg, rgba(14, 19, 40, 0.95) 0%, rgba(11, 15, 32, 0.90) 100%);
+  backdrop-filter: blur(30px) saturate(150%);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+}
+.ma-sidebar {
+  background-color: color-mix(in srgb, var(--ios-bg-system) 96%, transparent);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
+.immersive-dark .ios-liquid-glass {
+  background: linear-gradient(180deg, rgba(34, 34, 46, 0.88) 0%, rgba(16, 16, 24, 0.93) 100%);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+/* Cards: deepen solid gradient so nothing reads through them */
+.ios-card,
+.ios-card-grouped {
+  background-image: linear-gradient(158deg,
+    color-mix(in srgb, var(--env-accent-primary) 7%, var(--ios-bg-secondary)) 0%,
+    color-mix(in srgb, #000000 14%, var(--ios-bg-secondary)) 58%,
+    color-mix(in srgb, #8B5CF6 5%, var(--ios-bg-secondary)) 100%);
+}
+.selected-glass-tint {
+  background-image: linear-gradient(155deg,
+    color-mix(in srgb, var(--env-accent-primary) 30%, var(--ios-bg-secondary)) 0%,
+    color-mix(in srgb, var(--env-accent-primary) 16%, var(--ios-bg-secondary)) 100%);
+}
+/* Pearl Light: same treatment, light pairing kept */
+[data-surface-theme="pearl-light"] .ios-liquid-glass:not(.immersive-dark *) {
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(238, 244, 254, 0.97) 100%);
+}
+[data-surface-theme="pearl-light"] .ios-tab-bar:not(.immersive-dark *) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 242, 253, 0.98) 100%);
+}
+[data-surface-theme="pearl-light"] .ios-nav-header-blur:not(.immersive-dark *) {
+  background-image: linear-gradient(180deg, rgba(243, 247, 255, 0.97) 0%, rgba(238, 244, 254, 0.93) 100%);
+}
+[data-surface-theme="pearl-light"] .ios-card:not(.immersive-dark *),
+[data-surface-theme="pearl-light"] .ios-card-grouped:not(.immersive-dark *) {
+  background-image: linear-gradient(158deg, #FFFFFF 0%, #F6F9FF 55%, #EDF3FE 100%);
+}
+[data-surface-theme="pearl-light"] .selected-glass-tint {
+  background-image: linear-gradient(155deg,
+    color-mix(in srgb, var(--env-accent-primary) 18%, #FFFFFF) 0%,
+    color-mix(in srgb, var(--env-accent-primary) 9%, #FFFFFF) 100%);
+}
