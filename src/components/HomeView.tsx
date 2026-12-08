@@ -98,7 +98,7 @@ export const HomeView: React.FC = () => {
             >
               Active Brainwave Studio · {activeBand.toUpperCase()}
             </div>
-            <h2 className="ios-title1 text-white truncate">{sessionName}</h2>
+            <h2 className="ios-title1 font-display-serif text-white truncate">{sessionName}</h2>
             <p className="ios-subhead text-white/70 max-w-xl">
               Local stereo binaural beats, amplitude-modulated isochronic tones, and procedural ambient soundscapes running cleanly in your browser.
             </p>
@@ -364,7 +364,7 @@ export const HomeView: React.FC = () => {
                 data-testid="empty-home-sessions"
                 className="px-4 py-6 flex flex-col items-center text-center gap-3"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] text-white/75">
+                <div className="premium-icon-tile flex h-11 w-11 items-center justify-center">
                   <Clock className="h-5 w-5" />
                 </div>
                 <div className="space-y-1 max-w-xs">

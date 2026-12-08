@@ -623,7 +623,7 @@ export const StudioView: React.FC = () => {
               data-testid="empty-mixer-state"
               className="rounded-[10px] bg-[var(--ios-bg-system)]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),inset_0_0_0_1px_rgba(255,255,255,0.04)] px-5 py-7 flex flex-col items-center text-center gap-2.5"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] text-white/70">
+              <div className="premium-icon-tile flex h-11 w-11 items-center justify-center">
                 <Layers className="h-5 w-5" />
               </div>
               <div className="space-y-1 max-w-sm">

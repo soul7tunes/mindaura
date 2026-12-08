@@ -65,7 +65,7 @@ export const SoundLibraryView: React.FC = () => {
                 <div className="px-4 py-4 space-y-2.5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] text-white/85">
+                      <div className="premium-icon-tile flex h-11 w-11 shrink-0 items-center justify-center">
                         <Music className="h-[19px] w-[19px]" />
                       </div>
                       <div className="min-w-0 space-y-1">
