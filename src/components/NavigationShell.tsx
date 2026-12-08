@@ -75,6 +75,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
     activeTheme,
     remainingSeconds,
     settings,
+    resolvedSurfaceTheme,
   } = useStudio();
 
   const [moreOpen, setMoreOpen] = useState(false);
@@ -104,7 +105,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
       data-testid="app-shell"
       data-immersive="false"
       data-theme={activeTheme}
-      data-surface-theme={settings.themeMode}
+      data-surface-theme={resolvedSurfaceTheme}
       className="ios-frequency-aura min-h-screen w-full text-white flex flex-col lg:flex-row"
     >
       {/* Subtle 3% Analog Noise Texture */}

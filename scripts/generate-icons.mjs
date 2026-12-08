@@ -5,9 +5,11 @@
 import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
 
-const SRC = 'public/icon-source.png';
+const SRC = 'public/icon-source.png'; // Icon 13 Sapphire Crystal (dark)
+const SRC_LIGHT = 'public/icon-source-light.png'; // Icon 15 Champagne Pearl (light)
 const NAVY = '#01061F';
 const png = (size) => sharp(SRC).resize(size, size).png();
+const pngLight = (size) => sharp(SRC_LIGHT).resize(size, size).png();
 
 // Maskable: safe-zone padding (icon at 80%) on matching dark navy.
 async function maskable(size) {
@@ -22,13 +24,18 @@ await png(192).toFile('public/pwa-192x192.png');
 await png(512).toFile('public/pwa-512x512.png');
 await (await maskable(512)).toFile('public/pwa-maskable-512x512.png');
 await png(180).toFile('public/apple-touch-icon.png');
+await pngLight(192).toFile('public/favicon-light.png');
 
+// Android launcher follows system theme: default (light) = Champagne Pearl,
+// night (dark) = Sapphire Crystal via mipmap-night-* resources.
 const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 for (const [density, size] of Object.entries(densities)) {
-  const dir = `android/app/src/main/res/mipmap-${density}`;
-  await mkdir(dir, { recursive: true });
-  for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
-    await png(size).toFile(`${dir}/${name}`);
+  for (const [prefix, make] of [['mipmap', pngLight], ['mipmap-night', png]]) {
+    const dir = `android/app/src/main/res/${prefix}-${density}`;
+    await mkdir(dir, { recursive: true });
+    for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+      await make(size).toFile(`${dir}/${name}`);
+    }
   }
 }
 

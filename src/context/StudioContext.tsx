@@ -13,6 +13,7 @@ import type {
   IsochronicConfig,
   MixerLayer,
   PlaybackStatus,
+  ResolvedSurfaceTheme,
   PureToneConfig,
   SessionRecord,
   SoundId,
@@ -89,6 +90,8 @@ interface StudioContextValue {
   sessions: SessionRecord[];
   clearSessions: () => void;
   settings: AppSettings;
+  resolvedSurfaceTheme: ResolvedSurfaceTheme;
+  systemPrefersDark: boolean;
   updateSettings: (patch: Partial<AppSettings>) => void;
   resetAllLocalData: () => void;
   previewingSoundId: SoundId | null;
@@ -102,6 +105,25 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [isImmersive, setIsImmersive] = useState<boolean>(false);
   const lastNonImmersiveSectionRef = useRef<AppSection>('studio');
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+
+  // Follow device light/dark live (System theme + theme-aware favicon).
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    setSystemPrefersDark(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const resolvedSurfaceTheme: ResolvedSurfaceTheme =
+    settings.themeMode === 'system'
+      ? systemPrefersDark
+        ? 'system-dark'
+        : 'pearl-light'
+      : settings.themeMode;
   const [customPresets, setCustomPresets] = useState<AudioPreset[]>(() => loadCustomPresets());
   const [sessions, setSessions] = useState<SessionRecord[]>(() => loadSessions());
 
@@ -215,24 +237,30 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Apply activeTheme & surface themeMode to root html attribute for 800ms transitions
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', activeTheme);
-    document.documentElement.setAttribute('data-surface-theme', settings.themeMode);
+    document.documentElement.setAttribute('data-surface-theme', resolvedSurfaceTheme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute(
         'content',
-        settings.themeMode === 'midnight-black'
+        resolvedSurfaceTheme === 'midnight-black'
           ? '#000000'
-          : settings.themeMode === 'pearl-light'
+          : resolvedSurfaceTheme === 'pearl-light'
           ? '#F4F2EE'
           : THEME_META[activeTheme].metaThemeColor
       );
+    }
+    // Favicon follows the system theme: Sapphire Crystal (dark) /
+    // Champagne Pearl (light).
+    const favicon = document.querySelector<HTMLLinkElement>('link#app-favicon');
+    if (favicon) {
+      favicon.href = systemPrefersDark ? '/pwa-192x192.png' : '/favicon-light.png';
     }
     if (settings.reducedMotion) {
       document.documentElement.classList.add('reduced-motion');
     } else {
       document.documentElement.classList.remove('reduced-motion');
     }
-  }, [activeTheme, settings.themeMode, settings.reducedMotion]);
+  }, [activeTheme, resolvedSurfaceTheme, systemPrefersDark, settings.reducedMotion]);
 
   useEffect(() => {
     setUiSoundEffectsEnabled(settings.uiSoundEffects);
@@ -657,6 +685,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         sessions,
         clearSessions,
         settings,
+        resolvedSurfaceTheme,
+        systemPrefersDark,
         updateSettings,
         resetAllLocalData,
         previewingSoundId,

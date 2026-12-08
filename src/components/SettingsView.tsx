@@ -9,10 +9,11 @@ import { IOSButton, IOSSegmentedControl, IOSToggle } from './ios/IOSSpringContro
 import { PWAInstallButton } from './PWAInstallButton';
 
 const THEME_MODE_OPTIONS: Array<{ id: ThemeMode; label: string }> = [
+  { id: 'system', label: 'System' },
   { id: 'system-dark', label: 'Dark' },
   { id: 'midnight-black', label: 'Midnight' },
   { id: 'dynamic-frequency', label: 'Dynamic' },
-  { id: 'pearl-light', label: 'Pearl Light' },
+  { id: 'pearl-light', label: 'Pearl' },
 ];
 
 const INTENSITY_OPTIONS: Array<{ id: AnimationIntensity; label: string }> = [
@@ -41,7 +42,7 @@ const VISUALIZER_MODES: Array<{ id: VisualizerMode; label: string }> = [
 ];
 
 export const SettingsView: React.FC = () => {
-  const { settings, updateSettings, resetAllLocalData, activeTheme } = useStudio();
+  const { settings, updateSettings, resetAllLocalData, activeTheme, systemPrefersDark } = useStudio();
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
@@ -66,17 +67,19 @@ export const SettingsView: React.FC = () => {
                   data-testid="settings-active-theme-mode"
                   className="ios-caption font-mono-ios text-[var(--env-accent-primary)] theme-morph"
                 >
-                  {settings.themeMode === 'midnight-black'
+                  {settings.themeMode === 'system'
+                    ? `System · ${systemPrefersDark ? 'Dark' : 'Pearl Light'}`
+                    : settings.themeMode === 'midnight-black'
                     ? 'Midnight Black · OLED'
                     : settings.themeMode === 'dynamic-frequency'
                     ? `Dynamic · ${activeTheme.toUpperCase()}`
                     : settings.themeMode === 'pearl-light'
                     ? 'Pearl Light'
-                    : 'System Dark'}
+                    : 'Dark'}
                 </span>
               </div>
               <p className="ios-caption text-white/60">
-                Choose System Dark, pure OLED Midnight Black, Dynamic Frequency, or Pearl Light to smoothly cross-fade surfaces over 800ms.
+                System follows your device light/dark setting live. Or choose Dark, pure OLED Midnight Black, Dynamic Frequency, or Pearl Light — surfaces cross-fade over 800ms.
               </p>
               <IOSSegmentedControl
                 ariaLabel="Theme"
