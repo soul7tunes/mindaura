@@ -88,8 +88,8 @@ function loadMeriSetting(): MeriSettingSnapshot | null {
 const APP_ICONS = [
   { id: 'navy', label: 'Navy Glass', src: '/logo-dark-v114.png', bg: '#01061F', round: false },
   { id: 'pearl', label: 'Pearl Glass', src: '/logo-light-v114.png', bg: '#E9DEC9', round: false },
-  { id: 'clear', label: 'Liquid Clear', src: '/favicon-light.png', bg: '#C7C7CC', round: false },
-  { id: 'dark', label: 'Liquid Dark', src: '/favicon-light.png', bg: '#1C1C1E', round: false },
+  { id: 'clear', label: 'Liquid Clear', src: '/logo-light-v114.png', bg: '#C7C7CC', round: false },
+  { id: 'dark', label: 'Liquid Dark', src: '/logo-light-v114.png', bg: '#1C1C1E', round: false },
   { id: 'pixel', label: 'Pixel Round', src: '/logo-dark-v114.png', bg: '#01061F', round: true },
   { id: 'neon', label: 'Neon Cyan', src: '/logo-dark-v114.png', bg: '#003B3B', round: false },
 ];
