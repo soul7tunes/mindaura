@@ -947,7 +947,7 @@ body::after {
    Cards stay solid gradient (no per-card backdrop-filter = scroll perf);
    selected tint deepened instead of nested blur. */
 .ios-liquid-glass {
-  background-image: linear-gradient(165deg, rgba(26, 33, 60, 0.90) 0%, rgba(10, 13, 28, 0.95) 100%);
+  background-image: linear-gradient(165deg, rgba(16, 21, 44, 0.96) 0%, rgba(6, 9, 24, 0.98) 100%);
   backdrop-filter: blur(48px) saturate(170%);
   -webkit-backdrop-filter: blur(48px) saturate(170%);
 }
@@ -959,9 +959,9 @@ body::after {
   -webkit-backdrop-filter: blur(48px) saturate(170%);
 }
 .ios-nav-header-blur {
-  background-image: linear-gradient(180deg, rgba(14, 19, 40, 0.95) 0%, rgba(11, 15, 32, 0.90) 100%);
-  backdrop-filter: blur(46px) saturate(170%);
-  -webkit-backdrop-filter: blur(46px) saturate(170%);
+  background-image: linear-gradient(180deg, rgba(8, 11, 28, 0.98) 0%, rgba(6, 9, 24, 0.96) 100%);
+  backdrop-filter: blur(56px) saturate(170%);
+  -webkit-backdrop-filter: blur(56px) saturate(170%);
 }
 .ma-sidebar {
   background-color: color-mix(in srgb, var(--ios-bg-system) 96%, transparent);
@@ -977,9 +977,9 @@ body::after {
 .ios-card,
 .ios-card-grouped {
   background-image: linear-gradient(158deg,
-    color-mix(in srgb, var(--env-accent-primary) 7%, var(--ios-bg-secondary)) 0%,
-    color-mix(in srgb, #000000 14%, var(--ios-bg-secondary)) 58%,
-    color-mix(in srgb, #8B5CF6 5%, var(--ios-bg-secondary)) 100%);
+    color-mix(in srgb, var(--env-accent-primary) 5%, color-mix(in srgb, #000000 34%, var(--ios-bg-secondary))) 0%,
+    color-mix(in srgb, #000000 48%, var(--ios-bg-secondary)) 58%,
+    color-mix(in srgb, #000000 58%, var(--ios-bg-secondary)) 100%);
 }
 .selected-glass-tint {
   background-image: linear-gradient(155deg,
