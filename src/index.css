@@ -1194,3 +1194,7 @@ button.contrast-on-accent:active {
 /* Mini-player blur +25% (user red box) */
 .ios-liquid-glass { backdrop-filter: blur(41px) saturate(210%) brightness(1.12) !important; -webkit-backdrop-filter: blur(41px) saturate(210%) brightness(1.12) !important; }
 [data-surface-theme="pearl-light"] .ios-liquid-glass:not(.immersive-dark *) { background-color: rgba(255,255,255,.58) !important; }
+
+/* Mini-player (red box): strong blur, behind text not readable */
+.ma-mini-player { backdrop-filter: blur(60px) saturate(180%) !important; -webkit-backdrop-filter: blur(60px) saturate(180%) !important; background-color: rgba(28,28,34,.72) !important; }
+[data-surface-theme="pearl-light"] .ma-mini-player:not(.immersive-dark *) { background-color: rgba(255,255,255,.78) !important; }

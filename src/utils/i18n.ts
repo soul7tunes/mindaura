@@ -13,5 +13,5 @@ const dict: Record<Lang,Record<string,string>> = {
   fr:{home:'Accueil',studio:'Studio',immersive:'Immersif',sounds:'Sons',more:'Plus',settings:'Réglages',language:'Langue',confirm:'Confirmer',appIcon:"Icône de l'app",theme:'Thème'},
   ar:{home:'الرئيسية',studio:'الاستوديو',immersive:'غامر',sounds:'الأصوات',more:'المزيد',settings:'الإعدادات',language:'اللغة',confirm:'تأكيد',appIcon:'أيقونة التطبيق',theme:'المظهر'},
 };
-export function getLang(): Lang { const v=localStorage.getItem('mindaura_language'); return (LANGS.some(l=>l.id===v)?v:'en') as Lang; }
+export function getLang(): Lang { return 'en'; }
 export function t(key:string): string { return dict[getLang()][key] || dict.en[key] || key; }

@@ -243,33 +243,6 @@ export const SettingsView: React.FC = () => {
         </section>
 
 
-        <section className="space-y-2">
-          <h2 className="ios-caption uppercase tracking-wider text-white/55 px-1">🌐 Language</h2>
-          <div className="ios-card-grouped overflow-hidden">
-            <button type="button" onClick={() => setLangOpen(!langOpen)} className="flex w-full items-center justify-between px-4 py-3.5 text-left cursor-pointer">
-              <span className="text-[15px] text-white">🌐 Language</span>
-              <span className="text-[15px] text-white/60">{language} ›</span>
-            </button>
-            {langOpen && [
-              { id: 'en', label: 'English', native: 'English' },
-              { id: 'hi', label: 'Hindi', native: 'हिन्दी' },
-              { id: 'es', label: 'Spanish', native: 'Español' },
-              { id: 'fr', label: 'French', native: 'Français' },
-              { id: 'ar', label: 'Arabic', native: 'العربية' },
-            ].map((l) => (
-              <div key={l.id} className="flex items-center justify-between px-4 py-3">
-                <button type="button" onClick={() => setPendingLang(l.id)} className="text-left cursor-pointer">
-                  <span className="text-[15px] text-white">{l.native} <span className="text-white/50">· {l.label}</span></span>
-                  {(pendingLang === l.id || (!pendingLang && language === l.id)) && <span className="ml-2 font-bold text-white">✓</span>}
-                </button>
-                {pendingLang === l.id && pendingLang !== language && (
-                  <button type="button" onClick={() => { setLanguage(l.id); localStorage.setItem('mindaura_language', l.id); document.documentElement.lang = l.id; setPendingLang(''); setLangOpen(false); window.location.reload(); }}
-                    className="rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-black cursor-pointer">Confirm</button>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
 
         {/* Visuals & Motion */}
         <section className="space-y-2">
