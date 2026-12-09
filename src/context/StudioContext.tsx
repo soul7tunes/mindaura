@@ -410,12 +410,12 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       await mindAuraEngine.play(buildSnapshot());
       setStatus('playing');
       const cap = (window as unknown as { Capacitor?: { Plugins?: { Playback?: { start: (o: { title: string }) => Promise<void> } } } }).Capacitor;
-      void cap?.Plugins?.Playback?.start({ title: 'MindAura' }).catch(() => undefined);
+      void cap?.Plugins?.Playback?.start({ title: `${sessionName} · ${activeBand} · ${targetHz.toFixed(1)} Hz` }).catch(() => undefined);
     } catch (error) {
       console.error('MindAura playback failed to start', error);
       setStatus('stopped');
     }
-  }, [previewingSoundId, clearSleepFadeState, status, remainingSeconds, durationMinutes, buildSnapshot]);
+  }, [previewingSoundId, clearSleepFadeState, status, remainingSeconds, durationMinutes, buildSnapshot, sessionName, activeBand, targetHz]);
 
   const pauseSession = useCallback(async () => {
     clearSleepFadeState();
@@ -573,6 +573,21 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     },
     [masterVolume, settings.fadeInSeconds, settings.fadeOutSeconds]
   );
+
+  useEffect(() => {
+    const cap = (window as unknown as { Capacitor?: { Plugins?: { Playback?: { addListener: (e: string, cb: (o: { cmd: string }) => void) => Promise<{ remove: () => void }> } } } }).Capacitor;
+    let handle: { remove: () => void } | undefined;
+    void cap?.Plugins?.Playback?.addListener('control', ({ cmd }) => {
+      if (cmd === 'pause') void pauseSession();
+      else if (cmd === 'stop') stopSession();
+      else if (cmd === 'next' || cmd === 'previous') {
+        const idx = presets.findIndex((pr) => pr.id === activePresetId);
+        const next = presets[(idx + (cmd === 'next' ? 1 : presets.length - 1)) % presets.length];
+        if (next) void loadPreset(next, true);
+      }
+    }).then((h) => { handle = h; }).catch(() => undefined);
+    return () => handle?.remove();
+  }, [pauseSession, stopSession, presets, activePresetId, loadPreset]);
 
   const saveCustomPreset = useCallback(
     (name: string, description: string): AudioPreset => {
