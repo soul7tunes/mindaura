@@ -99,10 +99,10 @@
   }
 
   [data-surface-theme="midnight-black"] {
-    --ios-bg-system: #050816;
-    --ios-bg-secondary: #1E2A5E;
-    --ios-bg-tertiary: #1E2A52;
-    --env-bg-deep: #04061A;
+    --ios-bg-system: #000000;
+    --ios-bg-secondary: #141A33;
+    --ios-bg-tertiary: #1A2142;
+    --env-bg-deep: #000000;
   }
 
 
@@ -625,10 +625,9 @@
 }
 [data-surface-theme="midnight-black"] .ios-frequency-aura {
   background-image:
-    radial-gradient(1100px 640px at 10% -10%, rgba(34, 211, 238, 0.85), transparent 62%),
-    radial-gradient(950px 600px at 98% 0%, rgba(217, 70, 239, 0.75), transparent 60%),
-    radial-gradient(1050px 760px at 50% 115%, rgba(45, 212, 191, 0.60), transparent 62%),
-    linear-gradient(168deg, #0B1233 0%, #050816 52%, #0A0A2E 100%);
+    radial-gradient(900px 520px at 88% -10%, rgba(99, 102, 241, 0.35), transparent 62%),
+    radial-gradient(800px 500px at 5% 110%, rgba(34, 211, 238, 0.16), transparent 62%),
+    linear-gradient(180deg, #000000 0%, #000000 100%);
 }
 [data-surface-theme="pearl-light"] .ios-frequency-aura {
   background-image:
