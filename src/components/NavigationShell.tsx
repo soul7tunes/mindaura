@@ -135,7 +135,24 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
       const main = mainRef.current;
       const el = main?.querySelector<HTMLElement>(`[data-ma-section="${id}"]`);
       if (!main || !el) return;
-      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      // Direct jump (user): no scrolling through in-between pages.
+      // Fade out, jump instantly, re-jump after lazy sections mount,
+      // fade back in at the destination.
+      const jump = () => {
+        const target = main.querySelector<HTMLElement>(`[data-ma-section="${id}"]`);
+        if (target) main.scrollTop = target.offsetTop - 8;
+      };
+      if (reduceMotion) { jump(); return; }
+      main.style.transition = 'opacity 160ms ease';
+      main.style.opacity = '0';
+      window.setTimeout(() => {
+        jump();
+        window.setTimeout(() => {
+          jump();
+          main.style.opacity = '1';
+          window.setTimeout(() => { main.style.transition = ''; }, 200);
+        }, 280);
+      }, 170);
     };
     window.addEventListener('ma:scroll-to-section', onScrollTo);
     return () => window.removeEventListener('ma:scroll-to-section', onScrollTo);
