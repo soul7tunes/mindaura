@@ -52,6 +52,9 @@ export const HomeView: React.FC = () => {
     settings,
     togglePreviewSound,
     previewingSoundId,
+    remainingSeconds,
+    durationMinutes,
+    activePresetId,
   } = useStudio();
 
   const isPlaying = status === 'playing';
@@ -126,6 +129,21 @@ export const HomeView: React.FC = () => {
           </div>
         </div>
 
+
+        <div>
+          <div className="h-[6px] rounded-full bg-white/15 overflow-hidden">
+            <div className="h-full rounded-full bg-white transition-all" style={{ width: `${Math.min(100, Math.max(0, (1 - remainingSeconds / (durationMinutes * 60)) * 100))}%` }} />
+          </div>
+          <div className="mt-1.5 flex justify-between text-[13px] text-white/60">
+            <span>{Math.floor((durationMinutes * 60 - remainingSeconds) / 60)}:{String((durationMinutes * 60 - remainingSeconds) % 60).padStart(2, '0')}</span>
+            <span>-{Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')} · {durationMinutes} min</span>
+          </div>
+          <div className="mt-3 flex items-center justify-center gap-8">
+            <button type="button" aria-label="Previous" className="text-[26px] text-white cursor-pointer" onClick={() => { const i = presets.findIndex((pr) => pr.id === activePresetId); const n = presets[(i + presets.length - 1) % presets.length]; if (n) void loadPreset(n, isPlaying); }}>⏮</button>
+            <button type="button" aria-label={isPlaying ? 'Pause' : 'Play'} className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white text-[28px] text-black cursor-pointer" onClick={isPlaying ? pauseSession : playSession}>{isPlaying ? '⏸' : '▶'}</button>
+            <button type="button" aria-label="Next" className="text-[26px] text-white cursor-pointer" onClick={() => { const i = presets.findIndex((pr) => pr.id === activePresetId); const n = presets[(i + 1) % presets.length]; if (n) void loadPreset(n, isPlaying); }}>⏭</button>
+          </div>
+        </div>
         <div className="ios-separator" />
 
         <div className="flex flex-wrap items-center justify-between gap-3 ios-caption text-white/65">
