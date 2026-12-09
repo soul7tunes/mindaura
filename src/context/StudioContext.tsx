@@ -577,7 +577,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     const cap = (window as unknown as { Capacitor?: { Plugins?: { Playback?: { addListener: (e: string, cb: (o: { cmd: string }) => void) => Promise<{ remove: () => void }> } } } }).Capacitor;
     let handle: { remove: () => void } | undefined;
-    void cap?.Plugins?.Playback?.addListener('control', ({ cmd }) => {
+    try { void cap?.Plugins?.Playback?.addListener('control', ({ cmd }) => {
       if (cmd === 'pause') void pauseSession();
       else if (cmd === 'stop') stopSession();
       else if (cmd === 'next' || cmd === 'previous') {
@@ -585,7 +585,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const next = presets[(idx + (cmd === 'next' ? 1 : presets.length - 1)) % presets.length];
         if (next) void loadPreset(next, true);
       }
-    }).then((h) => { handle = h; }).catch(() => undefined);
+    })?.then?.((h) => { handle = h; })?.catch?.(() => undefined); } catch { /* ignore */ }
     return () => handle?.remove();
   }, [pauseSession, stopSession, presets, activePresetId, loadPreset]);
 
