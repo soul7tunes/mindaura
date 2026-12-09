@@ -95,6 +95,8 @@ export const SettingsView: React.FC = () => {
   const [confirmReset, setConfirmReset] = useState(false);
   const [meriSetting, setMeriSetting] = useState<MeriSettingSnapshot | null>(null);
   const [meriMessage, setMeriMessage] = useState('');
+  const [appIcon, setAppIcon] = useState(() => localStorage.getItem('mindaura_app_icon') || 'default');
+  const [iconRestart, setIconRestart] = useState(false);
 
   useEffect(() => { setMeriSetting(loadMeriSetting()); }, []);
 
@@ -205,6 +207,37 @@ export const SettingsView: React.FC = () => {
         </section>
 
 
+
+
+        <section className="space-y-2">
+          <h2 className="ios-caption uppercase tracking-wider text-white/55 px-1">App Icon</h2>
+          <div className="ios-card-grouped p-4">
+            <div className="flex gap-5" role="radiogroup" aria-label="App icon">
+              {[
+                { id: 'default', label: 'Default', src: '/logo-dark-v114.png' },
+                { id: 'pearl', label: 'White', src: '/logo-light-v114.png' },
+                { id: 'dark', label: 'Black', src: '/logo-dark-v114.png' },
+              ].map((icon) => (
+                <button key={icon.id} type="button" role="radio" aria-checked={appIcon === icon.id}
+                  onClick={() => { setAppIcon(icon.id); localStorage.setItem('mindaura_app_icon', icon.id); triggerHaptic(10); playSoftTickSound(); setIconRestart(true);
+                    const cap = (window as unknown as { Capacitor?: { Plugins?: { IconChanger?: { setIcon: (o: { icon: string }) => Promise<void> } } } }).Capacitor;
+                    void cap?.Plugins?.IconChanger?.setIcon({ icon: icon.id === 'default' ? 'navy' : icon.id }).catch(() => undefined); }}
+                  className="text-center cursor-pointer">
+                  <img src={icon.src} alt="" width={72} height={72}
+                    className={`h-[72px] w-[72px] rounded-[18px] object-cover ${appIcon === icon.id ? 'ma-logo-edge' : ''}`} />
+                  <span className={`mt-1.5 block text-[11px] ${appIcon === icon.id ? 'font-bold text-white' : 'text-white/60'}`}>{icon.label}</span>
+                </button>
+              ))}
+            </div>
+            {iconRestart && (
+              <div className="mt-4 rounded-[16px] bg-black/20 p-3 text-center">
+                <p className="ios-caption text-white/80">Icon badal gaya. Restart karne par cache clear hokar naya icon dikhega.</p>
+                <button type="button" onClick={() => window.location.reload()}
+                  className="mt-2 rounded-full bg-white px-5 py-2 text-[14px] font-bold text-black cursor-pointer">Restart karo</button>
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Visuals & Motion */}
         <section className="space-y-2">
