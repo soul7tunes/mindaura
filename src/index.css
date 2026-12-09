@@ -99,10 +99,10 @@
   }
 
   [data-surface-theme="midnight-black"] {
-    --ios-bg-system: #000000;
-    --ios-bg-secondary: #0A0A12;
-    --ios-bg-tertiary: #171722;
-    --env-bg-deep: #000000;
+    --ios-bg-system: #050816;
+    --ios-bg-secondary: #18224A;
+    --ios-bg-tertiary: #1E2A52;
+    --env-bg-deep: #04061A;
   }
 
 
@@ -625,9 +625,10 @@
 }
 [data-surface-theme="midnight-black"] .ios-frequency-aura {
   background-image:
-    radial-gradient(1000px 560px at 14% -8%, color-mix(in srgb, var(--env-accent-primary) 15%, transparent), transparent 62%),
-    radial-gradient(820px 520px at 96% 2%, rgba(139, 92, 246, 0.11), transparent 60%),
-    linear-gradient(168deg, #050508 0%, #000000 55%, #030305 100%);
+    radial-gradient(1100px 640px at 10% -10%, rgba(34, 211, 238, 0.55), transparent 62%),
+    radial-gradient(950px 600px at 98% 0%, rgba(167, 139, 250, 0.52), transparent 60%),
+    radial-gradient(1050px 760px at 50% 115%, rgba(45, 212, 191, 0.36), transparent 62%),
+    linear-gradient(168deg, #0B1233 0%, #050816 52%, #0A0A2E 100%);
 }
 [data-surface-theme="pearl-light"] .ios-frequency-aura {
   background-image:
@@ -704,7 +705,8 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(56, 90, 180, 0.13), 0 4px 12px rgba(37, 64, 140, 0.08);
 }
 [data-surface-theme="midnight-black"] [class*="bg-[var(--ios-bg-tertiary)]"]:not(.immersive-dark *) {
-  background-image: linear-gradient(150deg, #1D1D28 0%, #101017 100%);
+  background-image: linear-gradient(150deg, #2A3A6E 0%, #16204A 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 0 0 1px rgba(148, 184, 255, 0.22);
 }
 
 /* Per-rhythm gradient tiles behind the 3D mini canvases */
@@ -998,4 +1000,103 @@ body::after {
   background-image: linear-gradient(155deg,
     color-mix(in srgb, var(--env-accent-primary) 18%, #FFFFFF) 0%,
     color-mix(in srgb, var(--env-accent-primary) 9%, #FFFFFF) 100%);
+}
+
+/* v1.2.4 subtle 3D depth (user: "3d look do thodaa"): layered shadows,
+   top highlight edge + bottom shade on cards/tiles, tactile primary
+   buttons, very subtle desktop hover lift/tilt. Shadow/transform only —
+   no per-card backdrop-filter, glass blur fix (v1.2.2) untouched. */
+.ios-card,
+.ios-card-grouped {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -14px 24px rgba(2, 6, 24, 0.20),
+    inset 0 0 0 1px color-mix(in srgb, var(--env-accent-primary) 16%, rgba(255, 255, 255, 0.05)),
+    0 2px 6px rgba(2, 6, 24, 0.30),
+    0 14px 30px rgba(2, 6, 24, 0.40),
+    0 28px 56px rgba(2, 6, 24, 0.34),
+    0 4px 14px color-mix(in srgb, var(--env-accent-primary) 10%, transparent);
+}
+[data-surface-theme="pearl-light"] .ios-card:not(.immersive-dark *),
+[data-surface-theme="pearl-light"] .ios-card-grouped:not(.immersive-dark *) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -14px 24px rgba(37, 64, 140, 0.07),
+    inset 0 0 0 1px rgba(56, 90, 180, 0.12),
+    0 2px 6px rgba(37, 64, 140, 0.10),
+    0 14px 30px rgba(37, 64, 140, 0.13),
+    0 28px 52px rgba(37, 64, 140, 0.10),
+    0 4px 14px color-mix(in srgb, var(--env-accent-primary) 12%, transparent);
+}
+.ma-hero {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -18px 32px rgba(2, 6, 24, 0.24),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--env-accent-primary) 42%, transparent),
+    0 3px 8px rgba(2, 6, 24, 0.34),
+    0 20px 44px rgba(2, 6, 24, 0.48),
+    0 36px 72px rgba(2, 6, 24, 0.36),
+    0 8px 28px color-mix(in srgb, var(--env-accent-primary) 22%, transparent);
+}
+[data-surface-theme="pearl-light"] .ma-hero:not(.immersive-dark *) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -18px 32px rgba(37, 64, 140, 0.08),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--env-accent-primary) 38%, transparent),
+    0 3px 8px rgba(37, 64, 140, 0.12),
+    0 20px 42px rgba(37, 64, 140, 0.16),
+    0 36px 68px rgba(37, 64, 140, 0.12),
+    0 8px 26px color-mix(in srgb, var(--env-accent-primary) 18%, transparent);
+}
+/* Icon tiles: deeper squircle relief */
+.premium-icon {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -8px 14px rgba(2,6,24,0.24),
+    inset 0 0 0 1px rgba(148,184,255,0.20), 0 2px 5px rgba(2,6,24,0.30), 0 8px 18px rgba(2,6,24,0.30);
+}
+.premium-icon-active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.50), inset 0 -9px 16px rgba(2,6,24,0.26),
+    0 3px 7px rgba(2,6,24,0.30),
+    0 10px 22px color-mix(in srgb, var(--env-accent-primary) 42%, transparent);
+}
+[data-surface-theme="pearl-light"] .premium-icon:not(.premium-icon-active):not(.immersive-dark *) {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.98), inset 0 -8px 14px rgba(37,64,140,0.13),
+    inset 0 0 0 1px rgba(56,90,180,0.16), 0 2px 5px rgba(37,64,140,0.14), 0 8px 18px rgba(37,64,140,0.14);
+}
+.premium-icon-tile {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -8px 16px color-mix(in srgb, var(--env-accent-primary) 22%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--env-accent-primary) 30%, transparent),
+    0 3px 7px rgba(2, 6, 24, 0.22),
+    0 12px 26px color-mix(in srgb, var(--env-accent-primary) 26%, transparent);
+}
+/* Primary buttons: tactile depth, press sinks 1px */
+.contrast-on-accent {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -3px 6px rgba(2, 6, 24, 0.22),
+    0 3px 8px rgba(2, 6, 24, 0.30),
+    0 12px 28px color-mix(in srgb, var(--env-accent-primary) 38%, transparent);
+  transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), box-shadow 0.16s cubic-bezier(0.22,1,0.36,1);
+}
+button.contrast-on-accent:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -2px 5px rgba(2, 6, 24, 0.24),
+    0 1px 4px rgba(2, 6, 24, 0.30),
+    0 6px 16px color-mix(in srgb, var(--env-accent-primary) 32%, transparent);
+}
+/* Desktop only: hero + selected rhythm card lift with a whisper of tilt */
+@media (hover: hover) and (min-width: 1024px) {
+  .ma-hero, .selected-glass-tint {
+    transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s cubic-bezier(0.22,1,0.36,1);
+    transform-origin: 50% 100%;
+  }
+  .ma-hero:hover { transform: perspective(1100px) translateY(-3px) rotateX(1.1deg); }
+  .selected-glass-tint:hover { transform: perspective(900px) translateY(-2px) rotateX(1.4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contrast-on-accent, .ma-hero, .selected-glass-tint { transition: none; }
+  .ma-hero:hover, .selected-glass-tint:hover, button.contrast-on-accent:active { transform: none; }
 }
