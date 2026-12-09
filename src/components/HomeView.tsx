@@ -55,6 +55,9 @@ export const HomeView: React.FC = () => {
     remainingSeconds,
     durationMinutes,
     activePresetId,
+    setDurationMinutes,
+    layers,
+    toggleLayer,
   } = useStudio();
 
   const isPlaying = status === 'playing';
@@ -103,7 +106,7 @@ export const HomeView: React.FC = () => {
             </div>
             <h2 className="ios-title1 font-display-serif text-white truncate">{sessionName}</h2>
             <p className="ios-subhead text-white/70 max-w-xl">
-              Local stereo binaural beats, amplitude-modulated isochronic tones, and procedural ambient soundscapes running cleanly in your browser.
+              Calm sound for focus and rest. Headphones recommended.
             </p>
           </div>
 
@@ -142,6 +145,14 @@ export const HomeView: React.FC = () => {
             <button type="button" aria-label="Previous" className="text-[26px] text-white cursor-pointer" onClick={() => { const i = presets.findIndex((pr) => pr.id === activePresetId); const n = presets[(i + presets.length - 1) % presets.length]; if (n) void loadPreset(n, isPlaying); }}>⏮</button>
             <button type="button" aria-label={isPlaying ? 'Pause' : 'Play'} className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white text-[28px] text-black cursor-pointer" onClick={isPlaying ? pauseSession : playSession}>{isPlaying ? '⏸' : '▶'}</button>
             <button type="button" aria-label="Next" className="text-[26px] text-white cursor-pointer" onClick={() => { const i = presets.findIndex((pr) => pr.id === activePresetId); const n = presets[(i + 1) % presets.length]; if (n) void loadPreset(n, isPlaying); }}>⏭</button>
+          </div>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {[10, 25, 45, 60].map((m) => (
+              <button key={m} type="button" onClick={() => setDurationMinutes(m)} className={`rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${durationMinutes === m ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>{m} min</button>
+            ))}
+            {layers.slice(0, 3).map((l) => (
+              <button key={l.id} type="button" onClick={() => toggleLayer(l.id)} className={`rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${l.enabled ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>{l.soundId} {l.enabled ? '✓' : '+'}</button>
+            ))}
           </div>
         </div>
         <div className="ios-separator" />
