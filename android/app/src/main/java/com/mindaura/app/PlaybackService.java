@@ -16,8 +16,8 @@ public class PlaybackService extends Service {
     Intent open=new Intent(this,MainActivity.class);
     PendingIntent pi=PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     Notification n=new NotificationCompat.Builder(this,"playback")
-      .setContentTitle(title).setContentText("MindAura chal raha hai")
-      .setSmallIcon(R.mipmap.ic_launcher).setContentIntent(pi).setOngoing(true).build();
+      .setContentTitle(title).setContentText("Now playing")
+      .setSmallIcon(R.mipmap.ic_notification).setContentIntent(pi).setOngoing(true).build();
     if(Build.VERSION.SDK_INT>=29)startForeground(1,n,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
     else startForeground(1,n);
     return START_STICKY;

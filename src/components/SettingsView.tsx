@@ -97,6 +97,7 @@ export const SettingsView: React.FC = () => {
   const [meriMessage, setMeriMessage] = useState('');
   const [appIcon, setAppIcon] = useState(() => localStorage.getItem('mindaura_app_icon') || 'default');
   const [iconRestart, setIconRestart] = useState(false);
+  const [language, setLanguage] = useState(() => localStorage.getItem('mindaura_language') || 'en');
 
   useEffect(() => { setMeriSetting(loadMeriSetting()); }, []);
 
@@ -236,6 +237,27 @@ export const SettingsView: React.FC = () => {
                   className="mt-2 rounded-full bg-white px-5 py-2 text-[14px] font-bold text-black cursor-pointer">Restart karo</button>
               </div>
             )}
+          </div>
+        </section>
+
+
+        <section className="space-y-2">
+          <h2 className="ios-caption uppercase tracking-wider text-white/55 px-1">🌐 Language</h2>
+          <div className="ios-card-grouped overflow-hidden">
+            {[
+              { id: 'en', label: 'English', native: 'English' },
+              { id: 'hi', label: 'Hindi', native: 'हिन्दी' },
+              { id: 'es', label: 'Spanish', native: 'Español' },
+              { id: 'fr', label: 'French', native: 'Français' },
+              { id: 'ar', label: 'Arabic', native: 'العربية' },
+            ].map((l) => (
+              <button key={l.id} type="button" aria-pressed={language === l.id}
+                onClick={() => { setLanguage(l.id); localStorage.setItem('mindaura_language', l.id); document.documentElement.lang = l.id; triggerHaptic(10); playSoftTickSound(); }}
+                className="flex w-full items-center justify-between px-4 py-3 text-left cursor-pointer">
+                <span className="text-[15px] text-white">{l.native} <span className="text-white/50">· {l.label}</span></span>
+                {language === l.id && <span className="text-[15px] font-bold text-white">✓</span>}
+              </button>
+            ))}
           </div>
         </section>
 
