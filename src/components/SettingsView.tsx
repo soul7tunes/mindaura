@@ -212,7 +212,7 @@ export const SettingsView: React.FC = () => {
         <section className="space-y-2">
           <h2 className="ios-caption uppercase tracking-wider text-white/55 px-1">App Icon</h2>
           <div className="ios-card-grouped p-4">
-            <div className="flex gap-5" aria-label="App icon">
+            <div className="flex gap-5">
               {[
                 { id: 'default', label: 'Default', src: '/logo-dark-v114.png' },
                 { id: 'pearl', label: 'White', src: '/logo-light-v114.png' },

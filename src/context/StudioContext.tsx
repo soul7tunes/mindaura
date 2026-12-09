@@ -197,7 +197,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     const src = '/favicon-symbol-v166.png';
     document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]').forEach((l) => { l.href = src; });
-  }, [resolvedSurfaceTheme]);
+  }, []);
   useEffect(() => {
     const onPop = () => goBack();
     window.addEventListener('popstate', onPop);
