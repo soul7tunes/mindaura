@@ -596,7 +596,7 @@ export const IOSBottomSheet: React.FC<IOSBottomSheetProps> = ({ open, onClose, t
             dragElastic={{ top: 0.06, bottom: 0.5 }}
             dragSnapToOrigin
             onDragEnd={handleDragEnd}
-            className="relative z-10 w-full max-w-lg rounded-t-[16px] sm:rounded-[16px] ios-liquid-glass overflow-hidden pb-safe touch-pan-x"
+            className="relative z-10 mx-3 mb-3 w-[calc(100%-24px)] max-w-lg rounded-[32px] ios-liquid-glass overflow-hidden pb-safe touch-pan-x"
           >
             {/* Grab Handle Header */}
             <div

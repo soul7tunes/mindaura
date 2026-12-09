@@ -1177,3 +1177,6 @@ button.contrast-on-accent:active {
 [data-surface-theme="pearl-light"] .ma-seg-active { color:#000; }
 .ios-liquid-glass { border-radius: 22px; }
 .ios-tab-bar { border-radius: 999px; }
+
+[data-testid="bottom-sheet-dialog"] { border-radius:32px !important; }
+[data-testid="bottom-sheet-dialog"] .ios-card-grouped { background-color:transparent !important; }
