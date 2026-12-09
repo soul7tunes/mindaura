@@ -409,6 +409,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await mindAuraEngine.play(buildSnapshot());
       setStatus('playing');
+      const cap = (window as unknown as { Capacitor?: { Plugins?: { Playback?: { start: (o: { title: string }) => Promise<void> } } } }).Capacitor;
+      void cap?.Plugins?.Playback?.start({ title: 'MindAura' }).catch(() => undefined);
     } catch (error) {
       console.error('MindAura playback failed to start', error);
       setStatus('stopped');
@@ -420,6 +422,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       await mindAuraEngine.pause();
       setStatus('paused');
+      const cap = (window as unknown as { Capacitor?: { Plugins?: { Playback?: { stop: () => Promise<void> } } } }).Capacitor;
+      void cap?.Plugins?.Playback?.stop().catch(() => undefined);
     } catch (error) {
       console.error('MindAura pause failed', error);
     }

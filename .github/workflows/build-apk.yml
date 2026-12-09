@@ -47,8 +47,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate icons and splash screens from SVG
-        run: npm run icons
 
       - name: Typecheck and test
         run: |
