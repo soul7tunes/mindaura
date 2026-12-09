@@ -46,6 +46,8 @@ interface StudioContextValue {
   section: AppSection;
   isImmersive: boolean;
   setSection: (s: AppSection) => void;
+  goBack: () => void;
+  canGoBack: boolean;
   setActiveSection: (s: AppSection) => void;
   enterImmersive: () => void;
   exitImmersive: () => void;
@@ -168,12 +170,35 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Continuous one-page scroll: setSection = navigate (smooth-scroll to the
   // section in the single scroll flow). Immersive here means its preview
   // section; fullscreen is enterImmersive() only.
+  const [navStack, setNavStack] = useState<AppSection[]>([]);
+  const sectionRef = useRef<AppSection>('home');
   const setSection = useCallback((next: AppSection) => {
+    if (sectionRef.current !== next) {
+      setNavStack((st) => [...st.slice(-19), sectionRef.current]);
+      try { window.history.pushState({ maSection: next }, ''); } catch { /* noop */ }
+    }
+    sectionRef.current = next;
     setSectionState(next);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('ma:scroll-to-section', { detail: next }));
     }
   }, []);
+
+  const goBack = useCallback(() => {
+    setNavStack((st) => {
+      const prev = st[st.length - 1];
+      if (!prev) return st;
+      sectionRef.current = prev;
+      setSectionState(prev);
+      window.dispatchEvent(new CustomEvent('ma:scroll-to-section', { detail: prev }));
+      return st.slice(0, -1);
+    });
+  }, []);
+  useEffect(() => {
+    const onPop = () => goBack();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [goBack]);
 
   // Scroll-spy updates the active section without scrolling.
   const setActiveSection = useCallback((next: AppSection) => {
@@ -653,6 +678,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         section,
         isImmersive,
         setSection,
+        goBack,
+        canGoBack: navStack.length > 0,
         setActiveSection,
         enterImmersive,
         exitImmersive,

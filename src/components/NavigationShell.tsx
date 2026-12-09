@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import {
   AudioWaveform,
   BookOpen,
+  ChevronLeft,
   Clock,
   Home,
   MoreHorizontal,
@@ -63,6 +64,8 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
   const {
     section,
     setSection,
+    goBack,
+    canGoBack,
     setActiveSection,
     status,
     playSession,
@@ -348,6 +351,12 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
         />
         <div className="relative z-10 flex min-h-[48px] items-center justify-between px-4 pb-1.5 pointer-events-auto">
           <div className="flex items-center gap-2.5 min-w-0">
+            {canGoBack && (
+              <button type="button" aria-label="Back" onClick={() => { triggerHaptic(10); playSoftTickSound(); goBack(); }}
+                className="ios-liquid-glass inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full cursor-pointer">
+                <ChevronLeft className="h-6 w-6" strokeWidth={2.5} />
+              </button>
+            )}
             <img
               src={logoSrc}
               alt=""
