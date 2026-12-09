@@ -212,13 +212,13 @@ export const SettingsView: React.FC = () => {
         <section className="space-y-2">
           <h2 className="ios-caption uppercase tracking-wider text-white/55 px-1">App Icon</h2>
           <div className="ios-card-grouped p-4">
-            <div className="flex gap-5" role="radiogroup" aria-label="App icon">
+            <div className="flex gap-5" aria-label="App icon">
               {[
                 { id: 'default', label: 'Default', src: '/logo-dark-v114.png' },
                 { id: 'pearl', label: 'White', src: '/logo-light-v114.png' },
                 { id: 'dark', label: 'Black', src: '/logo-dark-v114.png' },
               ].map((icon) => (
-                <button key={icon.id} type="button" role="radio" aria-checked={appIcon === icon.id}
+                <button key={icon.id} type="button" aria-pressed={appIcon === icon.id}
                   onClick={() => { setAppIcon(icon.id); localStorage.setItem('mindaura_app_icon', icon.id); triggerHaptic(10); playSoftTickSound(); setIconRestart(true);
                     const cap = (window as unknown as { Capacitor?: { Plugins?: { IconChanger?: { setIcon: (o: { icon: string }) => Promise<void> } } } }).Capacitor;
                     void cap?.Plugins?.IconChanger?.setIcon({ icon: icon.id === 'default' ? 'navy' : icon.id }).catch(() => undefined); }}

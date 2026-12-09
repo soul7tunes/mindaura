@@ -82,7 +82,7 @@ const LazySection: React.FC<{
 
 const ActiveViewport: React.FC = () => {
   const { isImmersive, setSection, section } = useStudio();
-  const [visited, setVisited] = useState<AppSection[]>(['home']);
+  const [, setVisited] = useState<AppSection[]>(['home']);
   useEffect(() => { setVisited((v) => v.includes(section) ? v : [...v, section]); }, [section]);
 
   useEffect(() => {
