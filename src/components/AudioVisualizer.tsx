@@ -6,6 +6,7 @@ import type { AnimationIntensity, BrainwaveBandId, PlaybackStatus, VisualizerMod
 import { lerp } from '../utils/audioMath';
 import { triggerHaptic } from '../utils/haptics';
 import { IOS_SPRING_RELEASE, IOS_TAP_GESTURE } from './ios/IOSSpringControls';
+import { useStudio } from '../context/StudioContext';
 
 interface AudioVisualizerProps {
   mode: VisualizerMode;
@@ -92,6 +93,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
   idleTitle,
   idleSubtitle,
 }) => {
+  const { playSession } = useStudio();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
@@ -573,11 +575,11 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         {/* 3% Subtle Analog Film Grain Overlay */}
         <div aria-hidden="true" data-testid="visualizer-noise-layer" className="visualizer-noise-overlay" />
         {status !== 'playing' && !immersive && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6"><div className="flex flex-col items-center gap-1 rounded-2xl bg-black/45 px-5 py-3 text-center backdrop-blur-md ring-1 ring-white/10">
+          <div className="absolute inset-0 flex items-center justify-center px-6"><div className="flex flex-col items-center gap-1 rounded-2xl bg-black/45 px-5 py-3 text-center backdrop-blur-md ring-1 ring-white/10">
             <span className="ios-caption font-semibold uppercase tracking-[0.18em] text-white/55">Ready</span>
             {idleTitle && <span className="font-display-serif text-[22px] leading-tight text-white/92">{idleTitle}</span>}
             {idleSubtitle && <span className="ios-caption text-white/60">{idleSubtitle}</span>}
-            <span className="mt-1 rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-white/85 ring-1 ring-white/15">▶ Play to start</span>
+            <button type="button" onClick={() => { triggerHaptic(10); void playSession(); }} className="mt-1 min-h-[44px] cursor-pointer rounded-full bg-white px-5 py-2 text-[14px] font-semibold text-slate-950 shadow-lg transition-transform active:scale-95">▶ Play to start</button>
           </div></div>
         )}
       </div>
