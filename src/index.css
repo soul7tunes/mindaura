@@ -1192,5 +1192,5 @@ button.contrast-on-accent:active {
 @media (prefers-reduced-motion: reduce) { .ma-logo-edge { animation: none; } }
 
 /* Mini-player blur +25% (user red box) */
-.ios-liquid-glass { backdrop-filter: blur(33px) saturate(210%) brightness(1.12) !important; -webkit-backdrop-filter: blur(33px) saturate(210%) brightness(1.12) !important; }
+.ios-liquid-glass { backdrop-filter: blur(41px) saturate(210%) brightness(1.12) !important; -webkit-backdrop-filter: blur(41px) saturate(210%) brightness(1.12) !important; }
 [data-surface-theme="pearl-light"] .ios-liquid-glass:not(.immersive-dark *) { background-color: rgba(255,255,255,.58) !important; }

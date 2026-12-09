@@ -98,6 +98,8 @@ export const SettingsView: React.FC = () => {
   const [appIcon, setAppIcon] = useState(() => localStorage.getItem('mindaura_app_icon') || 'default');
   const [iconRestart, setIconRestart] = useState(false);
   const [language, setLanguage] = useState(() => localStorage.getItem('mindaura_language') || 'en');
+  const [langOpen, setLangOpen] = useState(false);
+  const [pendingLang, setPendingLang] = useState('');
 
   useEffect(() => { setMeriSetting(loadMeriSetting()); }, []);
 
@@ -116,7 +118,7 @@ export const SettingsView: React.FC = () => {
     try {
       localStorage.setItem(MERI_SETTING_KEY, JSON.stringify(snapshot));
       setMeriSetting(snapshot);
-      setMeriMessage('Meri Setting saved');
+      setMeriMessage('My Setting saved');
       triggerHaptic(12); playSoftTickSound();
     } catch {
       setMeriMessage('Save failed — storage unavailable');
@@ -125,7 +127,7 @@ export const SettingsView: React.FC = () => {
 
   const restoreMeriSetting = () => {
     const snap = loadMeriSetting();
-    if (!snap) { setMeriMessage('No saved Meri Setting'); return; }
+    if (!snap) { setMeriMessage('No saved My Setting'); return; }
     updateSettings(snap.settings as Partial<typeof settings>);
     if (snap.method === 'binaural' || snap.method === 'isochronic' || snap.method === 'pure') {
       setMethod(snap.method);
@@ -142,7 +144,7 @@ export const SettingsView: React.FC = () => {
         setLayerVolume(current.id, Math.min(1, Math.max(0, saved.volume)));
       }
     }
-    setMeriMessage('Meri Setting restored');
+    setMeriMessage('My Setting restored');
     triggerHaptic(12); playSoftTickSound();
   };
 
@@ -232,9 +234,9 @@ export const SettingsView: React.FC = () => {
             </div>
             {iconRestart && (
               <div className="mt-4 rounded-[16px] bg-black/20 p-3 text-center">
-                <p className="ios-caption text-white/80">Icon badal gaya. Restart karne par cache clear hokar naya icon dikhega.</p>
+                <p className="ios-caption text-white/80">Icon changed. Restart to clear cache and see the new icon.</p>
                 <button type="button" onClick={() => window.location.reload()}
-                  className="mt-2 rounded-full bg-white px-5 py-2 text-[14px] font-bold text-black cursor-pointer">Restart karo</button>
+                  className="mt-2 rounded-full bg-white px-5 py-2 text-[14px] font-bold text-black cursor-pointer">Restart</button>
               </div>
             )}
           </div>
@@ -244,19 +246,27 @@ export const SettingsView: React.FC = () => {
         <section className="space-y-2">
           <h2 className="ios-caption uppercase tracking-wider text-white/55 px-1">🌐 Language</h2>
           <div className="ios-card-grouped overflow-hidden">
-            {[
+            <button type="button" onClick={() => setLangOpen(!langOpen)} className="flex w-full items-center justify-between px-4 py-3.5 text-left cursor-pointer">
+              <span className="text-[15px] text-white">🌐 Language</span>
+              <span className="text-[15px] text-white/60">{language} ›</span>
+            </button>
+            {langOpen && [
               { id: 'en', label: 'English', native: 'English' },
               { id: 'hi', label: 'Hindi', native: 'हिन्दी' },
               { id: 'es', label: 'Spanish', native: 'Español' },
               { id: 'fr', label: 'French', native: 'Français' },
               { id: 'ar', label: 'Arabic', native: 'العربية' },
             ].map((l) => (
-              <button key={l.id} type="button" aria-pressed={language === l.id}
-                onClick={() => { setLanguage(l.id); localStorage.setItem('mindaura_language', l.id); document.documentElement.lang = l.id; triggerHaptic(10); playSoftTickSound(); }}
-                className="flex w-full items-center justify-between px-4 py-3 text-left cursor-pointer">
-                <span className="text-[15px] text-white">{l.native} <span className="text-white/50">· {l.label}</span></span>
-                {language === l.id && <span className="text-[15px] font-bold text-white">✓</span>}
-              </button>
+              <div key={l.id} className="flex items-center justify-between px-4 py-3">
+                <button type="button" onClick={() => setPendingLang(l.id)} className="text-left cursor-pointer">
+                  <span className="text-[15px] text-white">{l.native} <span className="text-white/50">· {l.label}</span></span>
+                  {(pendingLang === l.id || (!pendingLang && language === l.id)) && <span className="ml-2 font-bold text-white">✓</span>}
+                </button>
+                {pendingLang === l.id && pendingLang !== language && (
+                  <button type="button" onClick={() => { setLanguage(l.id); localStorage.setItem('mindaura_language', l.id); document.documentElement.lang = l.id; setPendingLang(''); setLangOpen(false); window.location.reload(); }}
+                    className="rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-black cursor-pointer">Confirm</button>
+                )}
+              </div>
             ))}
           </div>
         </section>
@@ -409,12 +419,12 @@ export const SettingsView: React.FC = () => {
           </div>
         </section>
 
-        {/* Meri Setting snapshot */}
+        {/* My Setting snapshot */}
         <section className="ios-card space-y-3" data-testid="meri-setting-section">
           <div>
-            <h2 className="ios-headline text-white">Meri Setting</h2>
+            <h2 className="ios-headline text-white">My Setting</h2>
             <p className="ios-caption text-white/60">
-              Apni current setting ek tap me save karo, kabhi bhi ek tap me wapas lao.
+              Save your current setting in one tap, restore it anytime in one tap.
               {meriSetting
                 ? ` Saved ${new Date(meriSetting.savedAt).toLocaleString()}.`
                 : ' Abhi koi saved setting nahi hai.'}
@@ -423,7 +433,7 @@ export const SettingsView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <IOSButton variant="primary" size="sm" onClick={saveMeriSetting}>
               <BookmarkCheck className="h-4 w-4" />
-              <span>Save Meri Setting</span>
+              <span>Save My Setting</span>
             </IOSButton>
             <IOSButton
               variant="secondary"

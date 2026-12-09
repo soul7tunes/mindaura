@@ -21,9 +21,11 @@ public class PlaybackService extends Service {
     Intent open=new Intent(this,MainActivity.class);
     PendingIntent pi=PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     Notification n=new NotificationCompat.Builder(this,"playback")
-      .setContentTitle(title).setContentText("Now playing")
+      .setContentTitle(title).setContentText("Now playing · MindAura")
       .setSmallIcon(R.mipmap.ic_notification).setContentIntent(pi).setOngoing(true)
+      .addAction(android.R.drawable.ic_media_previous,"Previous",PendingIntent.getActivity(this,3,new Intent(this,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE))
       .addAction(android.R.drawable.ic_media_pause,"Pause",PendingIntent.getService(this,1,new Intent(this,PlaybackService.class).setAction(ACTION_PAUSE),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE))
+      .addAction(android.R.drawable.ic_media_next,"Next",PendingIntent.getActivity(this,4,new Intent(this,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE))
       .addAction(android.R.drawable.ic_menu_close_clear_cancel,"Stop",PendingIntent.getService(this,2,new Intent(this,PlaybackService.class).setAction(ACTION_STOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE))
       .build();
     if(Build.VERSION.SDK_INT>=29)startForeground(1,n,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);

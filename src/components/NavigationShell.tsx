@@ -13,6 +13,7 @@ import {
   Sparkles,
   Square,
 } from 'lucide-react';
+import { t } from '../utils/i18n';
 import { useStudio } from '../context/StudioContext';
 import { THEME_META } from '../data/brainwaves';
 import type { AppSection } from '../types/audio';
@@ -36,14 +37,14 @@ interface NavItem {
 }
 
 const ALL_NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'studio', label: 'Studio', icon: SlidersHorizontal },
-  { id: 'immersive', label: 'Immersive', icon: Sparkles },
-  { id: 'library', label: 'Sounds', icon: Music },
+  { id: 'home', label: t('home'), icon: Home },
+  { id: 'studio', label: t('studio'), icon: SlidersHorizontal },
+  { id: 'immersive', label: t('immersive'), icon: Sparkles },
+  { id: 'library', label: t('sounds'), icon: Music },
   { id: 'presets', label: 'Presets', icon: AudioWaveform },
   { id: 'sessions', label: 'Sessions', icon: Clock },
   { id: 'science', label: 'Science', icon: BookOpen },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'settings', label: t('settings'), icon: Settings },
 ];
 
 const MOBILE_PRIMARY_TABS: NavItem[] = ALL_NAV_ITEMS.slice(0, 4);
