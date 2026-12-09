@@ -398,11 +398,11 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
           right: 0,
           width: '100%',
           zIndex: 9999,
-          paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))',
+          paddingBottom: 'max(14px, env(safe-area-inset-bottom, 14px))',
         }}
         className={`ios-tab-bar ios-bottom-nav-fixed ma-dock lg:hidden ${dockShrunk ? 'ma-dock-shrunk' : ''}`}
       >
-        <div className="grid grid-cols-5 h-[50px] items-center pt-1">
+        <div className="grid grid-cols-5 h-[62px] items-center px-1 pt-1.5 pb-1">
           {MOBILE_PRIMARY_TABS.map((item) => {
             const Icon = item.icon;
             const active = section === item.id;
@@ -418,7 +418,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                   setSection(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className="relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 cursor-pointer theme-morph"
+                className="relative flex min-h-[54px] min-w-[44px] flex-col items-center justify-center gap-0.5 cursor-pointer theme-morph"
                 style={{ color: active ? 'var(--env-accent-primary)' : 'var(--ios-label-tertiary)' }}
               >
                 {active && (
@@ -426,7 +426,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                     layoutId="ma-tab-pill"
                     aria-hidden="true"
                     transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36 }}
-                    className="ma-nav-active absolute inset-x-1 inset-y-0.5 rounded-[12px]"
+                    className="ma-nav-active absolute inset-x-1 top-0.5 h-[38px] rounded-[12px]"
                   />
                 )}
                 <span className="relative z-10"><PremiumIcon icon={Icon} active={active} size="sm" /></span>
@@ -443,7 +443,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
               triggerHaptic(10); playSoftTickSound();
               setMoreOpen(true);
             }}
-            className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 cursor-pointer theme-morph"
+            className="flex min-h-[54px] min-w-[44px] flex-col items-center justify-center gap-0.5 cursor-pointer theme-morph"
             style={{ color: inMoreSection || moreOpen ? 'var(--env-accent-primary)' : 'var(--ios-label-tertiary)' }}
           >
             <PremiumIcon icon={MoreHorizontal} active={inMoreSection || moreOpen} size="sm" />
