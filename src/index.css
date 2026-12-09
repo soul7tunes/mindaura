@@ -1171,3 +1171,7 @@ button.contrast-on-accent:active {
 }
 [data-surface-theme="pearl-light"] .ios-nav-header-blur:not(.immersive-dark *) { background-color: rgba(255,255,255,.38) !important; }
 .premium-icon, .premium-icon-active { background-image:none !important; background-color:transparent !important; box-shadow:none !important; }
+[data-surface-theme="pearl-light"] .segmented-pill { background-color:#fff !important; }
+
+.ma-seg-active { color:#fff; }
+[data-surface-theme="pearl-light"] .ma-seg-active { color:#000; }

@@ -197,14 +197,14 @@ export function IOSSegmentedControl<T extends string>({
               if (opt.id !== value) triggerHaptic(10);
               onChange(opt.id);
             }}
-            style={active ? { color: 'var(--env-on-accent, #FFFFFF)' } : undefined}
+            
             className={`relative z-10 min-h-[44px] cursor-pointer flex items-center justify-center rounded-[9px] text-center ${
               dense
                 ? 'px-1 text-[11.5px] sm:text-[13px] whitespace-nowrap'
                 : hasLongLabels
                 ? 'px-1.5 py-1 text-[12px] sm:text-[13.5px] leading-[1.15] whitespace-normal'
                 : 'px-2.5 text-[14px] whitespace-nowrap truncate'
-            } ${active ? 'font-semibold' : 'font-medium text-white/60 hover:text-white/90'}`}
+            } ${active ? 'font-semibold ma-seg-active' : 'font-medium text-white/60 hover:text-white/90'}`}
           >
             {active && (
               <motion.span
