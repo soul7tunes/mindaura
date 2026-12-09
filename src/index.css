@@ -783,8 +783,8 @@ canvas[data-rhythm="gamma"] { background-image: linear-gradient(145deg, #FBBF24 
 
 /* Segmented pill: gradient glass both themes */
 .segmented-pill {
-  background-image: linear-gradient(160deg, #2C3760 0%, #1B2242 100%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--env-accent-primary) 36%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  background-image: linear-gradient(135deg, var(--env-accent-primary) 0%, var(--env-accent-secondary) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px color-mix(in srgb, var(--env-accent-primary) 45%, transparent);
 }
 [data-surface-theme="pearl-light"] .segmented-pill {
   background-image: linear-gradient(160deg, #FFFFFF 0%, #E9F1FE 100%);
