@@ -21,8 +21,9 @@ const LazySection: React.FC<{
   id: AppSection;
   label: string;
   eager?: boolean;
+  active?: boolean;
   children: React.ReactNode;
-}> = ({ id, label, eager, children }) => {
+}> = ({ id, label, eager, active = true, children }) => {
   const ref = useRef<HTMLElement | null>(null);
   const [mounted, setMounted] = useState(Boolean(eager));
 
@@ -47,9 +48,10 @@ const LazySection: React.FC<{
       data-ma-section={id}
       data-testid={`section-${id}`}
       aria-label={label}
-      className={id === 'home' ? '' : 'ma-section-divider mt-10 sm:mt-12'}
+      style={{ display: active ? undefined : 'none' }}
+      className={''}
     >
-      {mounted ? (
+      {mounted || active ? (
         <Suspense
           fallback={
             <div className="ma-skeleton-wrap" aria-hidden="true">
@@ -79,7 +81,9 @@ const LazySection: React.FC<{
 };
 
 const ActiveViewport: React.FC = () => {
-  const { isImmersive, setSection } = useStudio();
+  const { isImmersive, setSection, section } = useStudio();
+  const [visited, setVisited] = useState<AppSection[]>(['home']);
+  useEffect(() => { setVisited((v) => v.includes(section) ? v : [...v, section]); }, [section]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -93,28 +97,28 @@ const ActiveViewport: React.FC = () => {
     <>
       <NavigationShell>
         {/* Continuous one-page scroll: Home → Settings, no tap needed. */}
-        <LazySection id="home" label="Home" eager>
+        <LazySection active={section === 'home'} id="home" label="Home" eager>
           <HomeView />
         </LazySection>
-        <LazySection id="studio" label="Studio">
+        <LazySection active={section === 'studio'} id="studio" label="Studio">
           <StudioView />
         </LazySection>
-        <LazySection id="immersive" label="Immersive" eager>
+        <LazySection active={section === 'immersive'} id="immersive" label="Immersive" eager>
           <ImmersivePreview />
         </LazySection>
-        <LazySection id="library" label="Sound Library">
+        <LazySection active={section === 'library'} id="library" label="Sound Library">
           <SoundLibraryView />
         </LazySection>
-        <LazySection id="presets" label="Presets">
+        <LazySection active={section === 'presets'} id="presets" label="Presets">
           <PresetsView />
         </LazySection>
-        <LazySection id="sessions" label="Sessions">
+        <LazySection active={section === 'sessions'} id="sessions" label="Sessions">
           <SessionsView />
         </LazySection>
-        <LazySection id="science" label="Science Center">
+        <LazySection active={section === 'science'} id="science" label="Science Center">
           <ScienceCenterView />
         </LazySection>
-        <LazySection id="settings" label="Settings">
+        <LazySection active={section === 'settings'} id="settings" label="Settings">
           <SettingsView />
         </LazySection>
         <OfflineBanner />
