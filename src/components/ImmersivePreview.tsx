@@ -11,7 +11,7 @@ import { playSoftTickSound, triggerHaptic } from '../utils/haptics';
  * while on screen (IntersectionObserver pause off-screen).
  */
 export const ImmersivePreview: React.FC = () => {
-  const { enterImmersive, targetHz, activeBand, sessionName, remainingSeconds, status, settings } =
+  const { enterImmersive, targetHz, activeBand, sessionName, remainingSeconds, status, settings, resolvedSurfaceTheme } =
     useStudio();
   const ref = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(false);
@@ -93,7 +93,7 @@ export const ImmersivePreview: React.FC = () => {
           {/* Pearl orb + M wave symbol */}
           <div className="relative z-10 flex flex-col items-center gap-4 px-6 text-center">
             <img
-              src="/logo-dark-v114.png"
+              src={resolvedSurfaceTheme === 'pearl-light' ? '/logo-light-v114.png' : '/logo-dark-v114.png'}
               alt=""
               width={92}
               height={92}
