@@ -85,15 +85,6 @@ function loadMeriSetting(): MeriSettingSnapshot | null {
   }
 }
 
-const APP_ICONS = [
-  { id: 'navy', label: 'Navy Glass', src: '/logo-dark-v114.png', bg: '#01061F', round: false },
-  { id: 'pearl', label: 'Pearl Glass', src: '/logo-light-v114.png', bg: '#E9DEC9', round: false },
-  { id: 'clear', label: 'Liquid Clear', src: '/logo-light-v114.png', bg: '#C7C7CC', round: false },
-  { id: 'dark', label: 'Liquid Dark', src: '/logo-dark-v114.png', bg: '#1C1C1E', round: false },
-  { id: 'pixel', label: 'Pixel Round', src: '/logo-dark-v114.png', bg: '#01061F', round: true },
-  { id: 'neon', label: 'Neon Cyan', src: '/logo-dark-v114.png', bg: '#003B3B', round: false },
-];
-
 export const SettingsView: React.FC = () => {
   const {
     settings, updateSettings, resetAllLocalData, activeTheme, systemPrefersDark,
@@ -104,7 +95,6 @@ export const SettingsView: React.FC = () => {
   const [confirmReset, setConfirmReset] = useState(false);
   const [meriSetting, setMeriSetting] = useState<MeriSettingSnapshot | null>(null);
   const [meriMessage, setMeriMessage] = useState('');
-  const [appIcon, setAppIcon] = useState(() => localStorage.getItem('mindaura_app_icon') || 'navy');
 
   useEffect(() => { setMeriSetting(loadMeriSetting()); }, []);
 
@@ -215,28 +205,6 @@ export const SettingsView: React.FC = () => {
         </section>
 
 
-        {/* App Icon picker (reference style) */}
-        <section className="space-y-2">
-          <h2 className="ios-caption uppercase tracking-wider text-white/55 px-1">App Icon</h2>
-          <div className="ios-card-grouped p-4">
-            <div className="flex gap-4 overflow-x-auto pb-1" role="radiogroup" aria-label="App icon">
-              {APP_ICONS.map((icon) => (
-                <button key={icon.id} type="button" role="radio" aria-checked={appIcon === icon.id}
-                  onClick={() => { setAppIcon(icon.id); localStorage.setItem('mindaura_app_icon', icon.id); triggerHaptic(10); playSoftTickSound();
-                    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]').forEach((l) => { l.href = icon.src; });
-                    const cap = (window as unknown as { Capacitor?: { Plugins?: { IconChanger?: { setIcon: (o: { icon: string }) => Promise<void> } } } }).Capacitor;
-                    void cap?.Plugins?.IconChanger?.setIcon({ icon: icon.id }).catch(() => undefined); }}
-                  className="shrink-0 text-center cursor-pointer">
-                  <img src={icon.src} alt="" width={72} height={72}
-                    className={`h-[72px] w-[72px] ${icon.round ? 'rounded-full' : 'rounded-[18px]'} object-cover ${appIcon === icon.id ? 'ring-2 ring-[var(--env-accent-primary)] ring-offset-2 ring-offset-transparent' : ''}`}
-                    style={{ background: icon.bg }} />
-                  <span className={`mt-1.5 block max-w-[76px] text-[11px] leading-tight ${appIcon === icon.id ? 'font-bold text-white' : 'text-white/60'}`}>{icon.label}</span>
-                </button>
-              ))}
-            </div>
-            <p className="ios-caption text-white/55 mt-2">APK me home-screen icon sach me badlega (kuch second lag sakte hain). Website par tab icon badlega.</p>
-          </div>
-        </section>
 
         {/* Visuals & Motion */}
         <section className="space-y-2">
