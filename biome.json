@@ -22,7 +22,8 @@
       "style": {
         "noNonNullAssertion": "off",
         "useImportType": "off",
-        "useExponentiationOperator": "off"
+        "useExponentiationOperator": "off",
+        "noDescendingSpecificity": "off"
       },
       "complexity": {
         "noImportantStyles": "off"
