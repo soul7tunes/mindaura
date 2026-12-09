@@ -7,6 +7,11 @@ import {
   Clock,
   Headphones,
   Music,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+  Volume2,
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
@@ -58,6 +63,9 @@ export const HomeView: React.FC = () => {
     setDurationMinutes,
     layers,
     toggleLayer,
+    seekToElapsedSeconds,
+    masterVolume,
+    setMasterVolume,
   } = useStudio();
 
   const isPlaying = status === 'playing';
@@ -75,7 +83,7 @@ export const HomeView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-7 pb-40">
       {/* UI v1.1 polish: reveal + glass selected states */}
       {/* iOS 26 Large Title Header with Scroll Scaling */}
       <IOSLargeTitleHeader
@@ -111,42 +119,40 @@ export const HomeView: React.FC = () => {
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-            <IOSButton
-              variant="primary"
-              size="lg"
-              onClick={isPlaying ? pauseSession : playSession}
-            >
-              <IOSPlayPauseIcon isPlaying={isPlaying} size={18} />
-              <span>{isPlaying ? 'Pause' : 'Start Audio'}</span>
-            </IOSButton>
-
             <IOSButton variant="secondary" size="lg" onClick={() => setSection('studio')}>
               <SlidersHorizontal className="h-[17px] w-[17px]" strokeWidth={1.9} />
-              <span>Start Studio</span>
+              <span>Customize sound</span>
             </IOSButton>
 
             <IOSButton variant="tinted" size="lg" onClick={enterImmersive}>
               <Sparkles className="h-[17px] w-[17px]" strokeWidth={1.9} />
-              <span>Enter Immersive Mode</span>
+              <span>Full screen</span>
             </IOSButton>
           </div>
         </div>
 
 
         <div>
-          <div className="h-[6px] rounded-full bg-white/15 overflow-hidden">
-            <div className="h-full rounded-full bg-white transition-all" style={{ width: `${Math.min(100, Math.max(0, (1 - remainingSeconds / (durationMinutes * 60)) * 100))}%` }} />
-          </div>
+          <input
+            type="range"
+            aria-label="Session progress"
+            min={0}
+            max={durationMinutes * 60}
+            value={Math.max(0, durationMinutes * 60 - remainingSeconds)}
+            onChange={(e) => seekToElapsedSeconds(Number(e.target.value))}
+            className="h-11 w-full cursor-pointer accent-white"
+          />
           <div className="mt-1.5 flex justify-between text-[13px] text-white/60">
             <span>{Math.floor((durationMinutes * 60 - remainingSeconds) / 60)}:{String((durationMinutes * 60 - remainingSeconds) % 60).padStart(2, '0')}</span>
             <span>-{Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')} · {durationMinutes} min</span>
           </div>
           <div className="mt-3 flex items-center justify-center gap-8">
-            <button type="button" aria-label="Previous" className="text-[26px] text-white cursor-pointer" onClick={() => { const i = presets.findIndex((pr) => pr.id === activePresetId); const n = presets[(i + presets.length - 1) % presets.length]; if (n) void loadPreset(n, isPlaying); }}>⏮</button>
-            <button type="button" aria-label={isPlaying ? 'Pause' : 'Play'} className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white text-[28px] text-black cursor-pointer" onClick={isPlaying ? pauseSession : playSession}>{isPlaying ? '⏸' : '▶'}</button>
-            <button type="button" aria-label="Next" className="text-[26px] text-white cursor-pointer" onClick={() => { const i = presets.findIndex((pr) => pr.id === activePresetId); const n = presets[(i + 1) % presets.length]; if (n) void loadPreset(n, isPlaying); }}>⏭</button>
+            <button type="button" aria-label="Previous" className="flex h-[52px] w-[52px] items-center justify-center rounded-full text-white cursor-pointer" onClick={() => { const i = presets.findIndex((pr) => pr.id === activePresetId); const n = presets[(i + presets.length - 1) % presets.length]; if (n) void loadPreset(n, isPlaying); }}><SkipBack className="h-7 w-7" fill="currentColor" strokeWidth={1.5} /></button>
+            <button type="button" aria-label={isPlaying ? 'Pause' : 'Play'} className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white text-black shadow-lg cursor-pointer" onClick={isPlaying ? pauseSession : playSession}>{isPlaying ? <Pause className="h-8 w-8" fill="currentColor" strokeWidth={1.5} /> : <Play className="ml-1 h-8 w-8" fill="currentColor" strokeWidth={1.5} />}</button>
+            <button type="button" aria-label="Next" className="flex h-[52px] w-[52px] items-center justify-center rounded-full text-white cursor-pointer" onClick={() => { const i = presets.findIndex((pr) => pr.id === activePresetId); const n = presets[(i + 1) % presets.length]; if (n) void loadPreset(n, isPlaying); }}><SkipForward className="h-7 w-7" fill="currentColor" strokeWidth={1.5} /></button>
           </div>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <p className="mt-5 text-center text-[12px] font-semibold uppercase tracking-wider text-white/50">Timer · Add a layer</p>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
             {[10, 25, 45, 60].map((m) => (
               <button key={m} type="button" onClick={() => setDurationMinutes(m)} className={`rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${durationMinutes === m ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>{m} min</button>
             ))}
@@ -154,6 +160,12 @@ export const HomeView: React.FC = () => {
               <button key={l.id} type="button" onClick={() => toggleLayer(l.id)} className={`rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${l.enabled ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>{l.soundId} {l.enabled ? '✓' : '+'}</button>
             ))}
           </div>
+          <label className="mt-3 flex items-center gap-3 px-1 text-[13px] text-white/70">
+            <Volume2 className="h-5 w-5 shrink-0" />
+            <span className="w-14">Volume</span>
+            <input type="range" aria-label="Volume" min={0} max={100} value={Math.round(masterVolume * 100)} onChange={(e) => setMasterVolume(Number(e.target.value) / 100)} className="h-11 flex-1 cursor-pointer accent-white" />
+            <span className="w-10 text-right font-mono-ios">{Math.round(masterVolume * 100)}%</span>
+          </label>
         </div>
         <div className="ios-separator" />
 

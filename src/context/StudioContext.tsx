@@ -77,6 +77,7 @@ interface StudioContextValue {
   durationMinutes: number;
   setDurationMinutes: (mins: number) => void;
   remainingSeconds: number;
+  seekToElapsedSeconds: (elapsed: number) => void;
   isSleepFading: boolean;
   sleepFadeSecondsLeft: number;
   targetHz: number;
@@ -529,6 +530,15 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [status]
   );
 
+  const seekToElapsedSeconds = useCallback(
+    (elapsed: number) => {
+      const total = durationMinutes * 60;
+      const safeElapsed = clamp(Math.round(elapsed), 0, Math.max(0, total - 1));
+      setRemainingSeconds(total - safeElapsed);
+    },
+    [durationMinutes]
+  );
+
   const presets = useMemo(() => [...BUILT_IN_PRESETS, ...customPresets], [customPresets]);
 
   const loadPreset = useCallback(
@@ -732,6 +742,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         durationMinutes,
         setDurationMinutes,
         remainingSeconds,
+        seekToElapsedSeconds,
         isSleepFading,
         sleepFadeSecondsLeft,
         targetHz,
