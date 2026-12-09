@@ -438,14 +438,6 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                 className="relative flex min-h-[54px] min-w-[44px] flex-col items-center justify-center gap-0.5 cursor-pointer theme-morph"
                 style={{ color: active ? 'var(--env-accent-primary)' : 'var(--ios-label-tertiary)' }}
               >
-                {active && (
-                  <motion.span
-                    layoutId="ma-tab-pill"
-                    aria-hidden="true"
-                    transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36 }}
-                    className="ma-nav-active absolute inset-x-1 top-0.5 h-[38px] rounded-[12px]"
-                  />
-                )}
                 <span className="relative z-10"><PremiumIcon icon={Icon} active={active} size="sm" /></span>
                 <span className="ma-dock-label relative z-10 text-[10px] font-medium leading-none">{item.label}</span>
               </motion.button>

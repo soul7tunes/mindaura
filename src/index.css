@@ -1144,3 +1144,30 @@ button.contrast-on-accent:active {
 .ios-liquid-glass { background-image:none !important; background-color:rgba(40,40,46,.72) !important; border-radius:999px; }
 [data-surface-theme="pearl-light"] .ios-liquid-glass:not(.immersive-dark *) { background-color:rgba(255,255,255,.78) !important; }
 .font-display-serif { font-family:inherit; font-weight:800; letter-spacing:-.02em; }
+
+/* Real Liquid Glass (user reference): translucent, colour bleeds from
+   behind, specular rim. Floating controls + sheets only. */
+.ios-tab-bar, .ios-liquid-glass {
+  background-color: rgba(28,28,34,.42) !important;
+  backdrop-filter: blur(26px) saturate(210%) brightness(1.12) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.12) !important;
+  border: 1px solid rgba(255,255,255,.38) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.14),
+    0 14px 36px rgba(0,0,0,.38), 0 0 28px color-mix(in srgb, var(--env-accent-primary) 30%, transparent) !important;
+}
+[data-surface-theme="pearl-light"] .ios-tab-bar:not(.immersive-dark *),
+[data-surface-theme="pearl-light"] .ios-liquid-glass:not(.immersive-dark *) {
+  background-color: rgba(255,255,255,.42) !important;
+  border-color: rgba(255,255,255,.75) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.4),
+    0 14px 36px rgba(0,0,0,.16), 0 0 28px color-mix(in srgb, var(--env-accent-primary) 26%, transparent) !important;
+}
+.ios-nav-header-blur {
+  background-color: rgba(0,0,0,.34) !important;
+  backdrop-filter: blur(26px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(200%) !important;
+  mask-image: linear-gradient(180deg,#000 72%,transparent);
+  -webkit-mask-image: linear-gradient(180deg,#000 72%,transparent);
+}
+[data-surface-theme="pearl-light"] .ios-nav-header-blur:not(.immersive-dark *) { background-color: rgba(255,255,255,.38) !important; }
+.premium-icon, .premium-icon-active { background-image:none !important; background-color:transparent !important; box-shadow:none !important; }
