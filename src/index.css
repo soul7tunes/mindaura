@@ -1181,12 +1181,12 @@ button.contrast-on-accent:active {
 [data-testid="bottom-sheet-dialog"] { border-radius:32px !important; }
 [data-testid="bottom-sheet-dialog"] .ios-card-grouped { background-color:transparent !important; }
 
-/* Gemini-style rotating gradient border on hero card */
+
+/* Rotating gradient edge on logo */
 @property --ma-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-.ma-hero { position: relative; border: 1.5px solid transparent !important;
-  background:
-    linear-gradient(var(--ios-bg-secondary), var(--ios-bg-secondary)) padding-box,
+.ma-logo-edge { border: 2px solid transparent !important;
+  background: linear-gradient(transparent,transparent) padding-box,
     conic-gradient(from var(--ma-angle), #4285F4, #9B72CB, #D96570, #34A853, #4285F4) border-box !important;
-  animation: ma-spin-border 5s linear infinite; }
+  animation: ma-spin-border 4s linear infinite; }
 @keyframes ma-spin-border { to { --ma-angle: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .ma-hero { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ma-logo-edge { animation: none; } }

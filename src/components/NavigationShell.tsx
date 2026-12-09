@@ -223,7 +223,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
               alt=""
               width={40}
               height={40}
-              className="h-10 w-10 shrink-0 rounded-[12px] object-cover shadow-[0_4px_14px_rgba(2,32,71,0.35)] ring-1 ring-white/25"
+              className="ma-logo-edge h-10 w-10 shrink-0 rounded-[12px] object-cover shadow-[0_4px_14px_rgba(2,32,71,0.35)] ring-1 ring-white/25"
             />
             <div className="min-w-0">
               <div className="ios-headline text-white leading-tight">MindAura</div>
@@ -362,7 +362,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
               alt=""
               width={32}
               height={32}
-              className="h-8 w-8 shrink-0 rounded-[10px] object-cover shadow-[0_3px_10px_rgba(2,32,71,0.35)] ring-1 ring-white/25"
+              className="ma-logo-edge h-8 w-8 shrink-0 rounded-[10px] object-cover shadow-[0_3px_10px_rgba(2,32,71,0.35)] ring-1 ring-white/25"
             />
             <motion.span
               style={{ opacity: stickyTitleOpacity, y: stickyTitleY }}
