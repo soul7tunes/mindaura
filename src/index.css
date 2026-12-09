@@ -1175,3 +1175,5 @@ button.contrast-on-accent:active {
 
 .ma-seg-active { color:#fff; }
 [data-surface-theme="pearl-light"] .ma-seg-active { color:#000; }
+.ios-liquid-glass { border-radius: 22px; }
+.ios-tab-bar { border-radius: 999px; }
