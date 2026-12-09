@@ -67,12 +67,12 @@ export const IOSButton: React.FC<IOSButtonProps> = ({
     variant === 'primary'
       ? 'contrast-on-accent specular-sheen font-semibold'
       : variant === 'tinted'
-      ? 'bg-white/[0.10] text-white specular-sheen font-semibold hover:bg-white/[0.15]'
+      ? 'ma-rich-btn text-white specular-sheen font-semibold'
       : variant === 'destructive'
       ? 'bg-[#FF453A]/18 text-[#FF453A] font-semibold'
       : variant === 'plain'
       ? 'bg-transparent text-white/85 hover:text-white font-medium'
-      : 'bg-[var(--ios-bg-tertiary)] text-white specular-sheen font-medium hover:bg-[#272730]';
+      : 'ma-rich-btn text-white specular-sheen font-medium';
 
   const sizeClass =
     size === 'lg'

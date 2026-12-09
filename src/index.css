@@ -828,8 +828,8 @@ svg.lucide { stroke-width: 2.5; }
 .premium-icon-tile {
   border-radius: 32% / 32%;
   background-image: linear-gradient(155deg,
-    color-mix(in srgb, var(--env-accent-primary) 26%, transparent) 0%,
-    color-mix(in srgb, var(--env-accent-primary) 10%, transparent) 100%);
+    color-mix(in srgb, var(--env-accent-primary) 48%, transparent) 0%,
+    color-mix(in srgb, var(--env-accent-secondary) 26%, transparent) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     inset 0 -6px 12px color-mix(in srgb, var(--env-accent-primary) 18%, transparent),
@@ -1103,3 +1103,44 @@ button.contrast-on-accent:active {
   .contrast-on-accent, .ma-hero, .selected-glass-tint { transition: none; }
   .ma-hero:hover, .selected-glass-tint:hover, button.contrast-on-accent:active { transform: none; }
 }
+
+/* Richer surfaces (user: red-box items pheeke): accent-filled secondary
+   buttons/chips/tiles in both themes, paired text stays white/dark. */
+.ma-rich-btn {
+  background-image: linear-gradient(150deg,
+    color-mix(in srgb, var(--env-accent-primary) 42%, var(--ios-bg-secondary)) 0%,
+    color-mix(in srgb, var(--env-accent-secondary) 30%, var(--ios-bg-secondary)) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28),
+    inset 0 0 0 1px color-mix(in srgb, var(--env-accent-primary) 45%, transparent),
+    0 8px 20px color-mix(in srgb, var(--env-accent-primary) 25%, transparent);
+}
+[data-surface-theme="pearl-light"] .ma-rich-btn:not(.immersive-dark *) {
+  background-image: linear-gradient(150deg,
+    color-mix(in srgb, var(--env-accent-primary) 22%, #FFFFFF) 0%,
+    color-mix(in srgb, var(--env-accent-secondary) 14%, #FFFFFF) 100%);
+}
+
+/* iOS reference style (user screenshots 9 Dec): clean black/white,
+   grouped grey cards, capsule buttons, floating glass dock/player.
+   Glass only on floating controls, content solid. */
+.ios-frequency-aura { background-image: none !important; background-color: #000 !important; }
+[data-surface-theme="pearl-light"] .ios-frequency-aura { background-color: #fff !important; }
+[data-surface-theme="midnight-black"] { --ios-bg-system:#000; --ios-bg-secondary:#1C1C1E; --ios-bg-tertiary:#2C2C2E; --env-bg-deep:#000; }
+[data-surface-theme="pearl-light"] { --ios-bg-system:#fff; --ios-bg-secondary:#F2F2F7; --ios-bg-tertiary:#E5E5EA; --env-bg-deep:#fff; }
+.ios-card, .ios-card-grouped { background-image:none !important; background-color:#1C1C1E; border-radius:22px; box-shadow:none; }
+[data-surface-theme="pearl-light"] .ios-card:not(.immersive-dark *),
+[data-surface-theme="pearl-light"] .ios-card-grouped:not(.immersive-dark *) { background-color:#F2F2F7; }
+.ma-rich-btn { background-image:none !important; background-color:#2C2C2E; border-radius:999px !important; box-shadow:none; }
+[data-surface-theme="pearl-light"] .ma-rich-btn:not(.immersive-dark *) { background-color:#E5E5EA; }
+.contrast-on-accent { background-image:none !important; background-color:#fff !important; color:#000 !important; border-radius:999px !important; box-shadow:none; }
+[data-surface-theme="pearl-light"] .contrast-on-accent:not(.immersive-dark *) { background-color:#000 !important; color:#fff !important; }
+.segmented-pill { background-image:none !important; background-color:#636366 !important; border-radius:999px; box-shadow:none; }
+[data-surface-theme="pearl-light"] .segmented-pill { background-color:#fff !important; }
+.premium-icon-tile { background-image:none !important; background-color:transparent; box-shadow:none; color:inherit; }
+.ios-tab-bar { background-image:none !important; background-color:rgba(40,40,46,.62) !important; backdrop-filter:blur(28px) saturate(160%); border:1px solid rgba(255,255,255,.22); border-radius:999px; margin:0 14px 12px; width:calc(100% - 28px) !important; box-shadow:0 12px 32px rgba(0,0,0,.35); }
+[data-surface-theme="pearl-light"] .ios-tab-bar:not(.immersive-dark *) { background-color:rgba(255,255,255,.68) !important; border-color:rgba(0,0,0,.08); }
+.ios-nav-header-blur { background-image:none !important; background-color:rgba(0,0,0,.72) !important; }
+[data-surface-theme="pearl-light"] .ios-nav-header-blur:not(.immersive-dark *) { background-color:rgba(255,255,255,.78) !important; }
+.ios-liquid-glass { background-image:none !important; background-color:rgba(40,40,46,.72) !important; border-radius:999px; }
+[data-surface-theme="pearl-light"] .ios-liquid-glass:not(.immersive-dark *) { background-color:rgba(255,255,255,.78) !important; }
+.font-display-serif { font-family:inherit; font-weight:800; letter-spacing:-.02em; }

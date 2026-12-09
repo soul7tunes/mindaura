@@ -60,7 +60,7 @@ export const NowPlayingMiniPlayer: React.FC = () => {
       data-testid="now-playing-mini-player"
       onClick={handleSurfaceClick}
       style={{
-        bottom: 'calc(76px + env(safe-area-inset-bottom, 0px))',
+        bottom: 'calc(98px + env(safe-area-inset-bottom, 0px))',
       }}
       className={`fixed inset-x-3 z-[9997] lg:inset-x-auto lg:right-6 lg:!bottom-5 lg:w-[376px] rounded-[14px] ios-liquid-glass overflow-hidden cursor-pointer ${
         section === 'studio' ? 'lg:hidden' : ''
