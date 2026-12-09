@@ -195,6 +195,10 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   }, []);
   useEffect(() => {
+    const src = resolvedSurfaceTheme === 'pearl-light' ? '/logo-light-v114.png' : '/logo-dark-v114.png';
+    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]').forEach((l) => { l.href = src; });
+  }, [resolvedSurfaceTheme]);
+  useEffect(() => {
     const onPop = () => goBack();
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
