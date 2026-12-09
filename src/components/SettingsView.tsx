@@ -223,7 +223,9 @@ export const SettingsView: React.FC = () => {
               {APP_ICONS.map((icon) => (
                 <button key={icon.id} type="button" role="radio" aria-checked={appIcon === icon.id}
                   onClick={() => { setAppIcon(icon.id); localStorage.setItem('mindaura_app_icon', icon.id); triggerHaptic(10); playSoftTickSound();
-                    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]').forEach((l) => { l.href = icon.src; }); }}
+                    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]').forEach((l) => { l.href = icon.src; });
+                    const cap = (window as unknown as { Capacitor?: { Plugins?: { IconChanger?: { setIcon: (o: { icon: string }) => Promise<void> } } } }).Capacitor;
+                    void cap?.Plugins?.IconChanger?.setIcon({ icon: icon.id }).catch(() => undefined); }}
                   className="shrink-0 text-center cursor-pointer">
                   <img src={icon.src} alt="" width={72} height={72}
                     className={`h-[72px] w-[72px] ${icon.round ? 'rounded-full' : 'rounded-[18px]'} object-cover ${appIcon === icon.id ? 'ring-2 ring-[var(--env-accent-primary)] ring-offset-2 ring-offset-transparent' : ''}`}
@@ -232,7 +234,7 @@ export const SettingsView: React.FC = () => {
                 </button>
               ))}
             </div>
-            <p className="ios-caption text-white/55 mt-2">Tab icon turant badlega. Home-screen icon ke liye app dobara install/add karo.</p>
+            <p className="ios-caption text-white/55 mt-2">APK me home-screen icon sach me badlega (kuch second lag sakte hain). Website par tab icon badlega.</p>
           </div>
         </section>
 
