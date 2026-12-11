@@ -1198,3 +1198,5 @@ button.contrast-on-accent:active {
 /* Mini-player (red box): strong blur, behind text not readable */
 .ma-mini-player { backdrop-filter: blur(60px) saturate(180%) !important; -webkit-backdrop-filter: blur(60px) saturate(180%) !important; background-color: rgba(28,28,34,.72) !important; }
 [data-surface-theme="pearl-light"] .ma-mini-player:not(.immersive-dark *) { background-color: rgba(255,255,255,.78) !important; }
+
+.ma-timer-red .ios-subhead { color:#FF3B30 !important; font-size:20px !important; font-weight:800 !important; }

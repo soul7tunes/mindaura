@@ -302,7 +302,7 @@ export const StudioView: React.FC = () => {
             />
             <div className="ios-separator ml-3.5" />
             <AccordionSliderRow
-              id="studio-session-timer"
+              id="studio-session-timer" className="ma-timer-red"
               testId="accordion-session-timer"
               label="Session Timer"
               subtitle={

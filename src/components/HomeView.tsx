@@ -160,10 +160,10 @@ export const HomeView: React.FC = () => {
               <button key={l.id} type="button" onClick={() => toggleLayer(l.id)} className={`rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${l.enabled ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>{l.soundId} {l.enabled ? '✓' : '+'}</button>
             ))}
           </div>
-          <label className="mt-3 flex items-center gap-3 px-1 text-[13px] text-white/70">
+          <label className="mt-3 mx-auto flex max-w-[280px] items-center gap-3 px-1 text-[13px] text-white/70">
             <Volume2 className="h-5 w-5 shrink-0" />
             <span className="w-14">Volume</span>
-            <input type="range" aria-label="Volume" min={0} max={100} value={Math.round(masterVolume * 100)} onChange={(e) => setMasterVolume(Number(e.target.value) / 100)} className="h-11 flex-1 cursor-pointer accent-white" />
+            <input type="range" aria-label="Volume" min={0} max={100} value={Math.round(masterVolume * 100)} onChange={(e) => setMasterVolume(Number(e.target.value) / 100)} className="h-11 w-[160px] cursor-pointer accent-white" />
             <span className="w-10 text-right font-mono-ios">{Math.round(masterVolume * 100)}%</span>
           </label>
         </div>
