@@ -133,19 +133,6 @@ export const HomeView: React.FC = () => {
 
 
         <div>
-          <input
-            type="range"
-            aria-label="Session progress"
-            min={0}
-            max={durationMinutes * 60}
-            value={Math.max(0, durationMinutes * 60 - remainingSeconds)}
-            onChange={(e) => seekToElapsedSeconds(Number(e.target.value))}
-            className="h-11 w-full cursor-pointer accent-white"
-          />
-          <div className="mt-1.5 flex justify-between text-[13px] text-white/60">
-            <span>{Math.floor((durationMinutes * 60 - remainingSeconds) / 60)}:{String((durationMinutes * 60 - remainingSeconds) % 60).padStart(2, '0')}</span>
-            <span>-{Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')} · {durationMinutes} min</span>
-          </div>
           <div className="mt-3 flex items-center justify-center gap-8">
             <button type="button" aria-label="Previous" className="flex h-[52px] w-[52px] items-center justify-center rounded-full text-white cursor-pointer" onClick={() => { const i = presets.findIndex((pr) => pr.id === activePresetId); const n = presets[(i + presets.length - 1) % presets.length]; if (n) void loadPreset(n, isPlaying); }}><SkipBack className="h-7 w-7" fill="currentColor" strokeWidth={1.5} /></button>
             <button type="button" aria-label={isPlaying ? 'Pause' : 'Play'} className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white text-black shadow-lg cursor-pointer" onClick={isPlaying ? pauseSession : playSession}>{isPlaying ? <Pause className="h-8 w-8" fill="currentColor" strokeWidth={1.5} /> : <Play className="ml-1 h-8 w-8" fill="currentColor" strokeWidth={1.5} />}</button>
@@ -166,6 +153,19 @@ export const HomeView: React.FC = () => {
             <input type="range" aria-label="Volume" min={0} max={100} value={Math.round(masterVolume * 100)} onChange={(e) => setMasterVolume(Number(e.target.value) / 100)} className="h-11 w-[160px] cursor-pointer accent-white" />
             <span className="w-10 text-right font-mono-ios">{Math.round(masterVolume * 100)}%</span>
           </label>
+          <input
+            type="range"
+            aria-label="Session progress"
+            min={0}
+            max={durationMinutes * 60}
+            value={Math.max(0, durationMinutes * 60 - remainingSeconds)}
+            onChange={(e) => seekToElapsedSeconds(Number(e.target.value))}
+            className="h-11 w-full cursor-pointer accent-white"
+          />
+          <div className="mt-1.5 flex justify-between text-[13px] text-white/60">
+            <span>{Math.floor((durationMinutes * 60 - remainingSeconds) / 60)}:{String((durationMinutes * 60 - remainingSeconds) % 60).padStart(2, '0')}</span>
+            <span>-{Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')} · {durationMinutes} min</span>
+          </div>
         </div>
         <div className="ios-separator" />
 
