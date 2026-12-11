@@ -86,6 +86,24 @@ const ActiveViewport: React.FC = () => {
   useEffect(() => { setVisited((v) => v.includes(section) ? v : [...v, section]); }, [section]);
 
   useEffect(() => {
+    const order: AppSection[] = ['home', 'studio', 'immersive', 'library', 'settings'];
+    let startX = 0; let startY = 0;
+    const onStart = (e: TouchEvent) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; };
+    const onEnd = (e: TouchEvent) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const i = order.indexOf(section);
+      if (i < 0) return;
+      const next = order[i + (dx < 0 ? 1 : -1)];
+      if (next) setSection(next);
+    };
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchend', onEnd, { passive: true });
+    return () => { window.removeEventListener('touchstart', onStart); window.removeEventListener('touchend', onEnd); };
+  }, [section, setSection]);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('autostart') === '1') {
       const t = window.setTimeout(() => setSection('studio'), 350);
