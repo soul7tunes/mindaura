@@ -1200,3 +1200,8 @@ button.contrast-on-accent:active {
 [data-surface-theme="pearl-light"] .ma-mini-player:not(.immersive-dark *) { background-color: rgba(255,255,255,.78) !important; }
 
 .ma-timer-red .ios-subhead { color:#FF3B30 !important; font-size:20px !important; font-weight:800 !important; }
+
+@media (max-width: 640px) {
+  .ma-hero { padding: 16px !important; }
+  .ma-hero .ios-title1 { font-size: 26px !important; }
+}
