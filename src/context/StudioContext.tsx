@@ -523,11 +523,13 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (mins: number) => {
       const safe = clamp(Math.round(mins), 1, 240);
       setDurationMinutesState(safe);
-      if (status === 'stopped') {
-        setRemainingSeconds(safe * 60);
-      }
+      setRemainingSeconds((prev) => {
+        if (status === 'stopped') return safe * 60;
+        const elapsed = Math.max(0, durationMinutes * 60 - prev);
+        return Math.max(0, safe * 60 - elapsed);
+      });
     },
-    [status]
+    [status, durationMinutes]
   );
 
   const seekToElapsedSeconds = useCallback(
