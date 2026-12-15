@@ -384,7 +384,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 const order = JSON.parse(localStorage.getItem('ma_queue') || 'null') as string[] | null;
                 const ids = order && order.length ? order : presets.map((pr) => pr.id);
                 const idx = ids.indexOf(activePresetId || '');
-                const nextId = ids[(idx + 1) % ids.length];
+                const nextId = ids[idx + 1]; if (!nextId) { setStatus('paused'); setRemainingSeconds(durationMinutes * 60); return; }
                 const next = presets.find((pr) => pr.id === nextId);
                 if (next && next.id !== activePresetId) { void loadPreset(next, true); setRemainingSeconds(durationMinutes * 60); return; }
               } catch {}
@@ -602,8 +602,10 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (cmd === 'pause') void pauseSession();
       else if (cmd === 'stop') stopSession();
       else if (cmd === 'next' || cmd === 'previous') {
-        const idx = presets.findIndex((pr) => pr.id === activePresetId);
-        const next = presets[(idx + (cmd === 'next' ? 1 : presets.length - 1)) % presets.length];
+        let ids = presets.map((pr) => pr.id);
+        try { const o = JSON.parse(localStorage.getItem('ma_queue') || 'null'); if (Array.isArray(o) && o.length) ids = o; } catch {}
+        const idx = ids.indexOf(activePresetId || '');
+        const next = presets.find((pr) => pr.id === ids[(idx + (cmd === 'next' ? 1 : ids.length - 1)) % ids.length]);
         if (next) void loadPreset(next, true);
       }
     })?.then?.((h) => { handle = h; })?.catch?.(() => undefined); } catch { /* ignore */ }
