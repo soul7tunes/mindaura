@@ -568,8 +568,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           volume: l.volume,
         }))
       );
-      setDurationMinutesState(preset.durationMinutes);
-      setRemainingSeconds(preset.durationMinutes * 60);
+      // Stop timer fixed: preset change does not change duration
 
       if (autoPlay) {
         sessionStartRef.current = new Date().toISOString();
