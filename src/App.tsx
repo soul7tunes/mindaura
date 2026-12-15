@@ -88,7 +88,7 @@ const ActiveViewport: React.FC = () => {
   useEffect(() => {
     const order: AppSection[] = ['home', 'studio', 'immersive', 'library', 'settings'];
     let startX = 0; let startY = 0;
-    const onStart = (e: TouchEvent) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; };
+    const onStart = (e: TouchEvent) => { if ((e.target as HTMLElement)?.closest('input,button,a,[role=slider]')) { startX = -9999; return; } startX = e.touches[0].clientX; startY = e.touches[0].clientY; };
     const onEnd = (e: TouchEvent) => {
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
