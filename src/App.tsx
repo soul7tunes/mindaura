@@ -83,6 +83,7 @@ const LazySection: React.FC<{
 const ActiveViewport: React.FC = () => {
   const { isImmersive, setSection, section } = useStudio();
   const [, setVisited] = useState<AppSection[]>(['home']);
+  useEffect(() => { document.title = section === 'home' ? 'MindAura' : `${section[0].toUpperCase()+section.slice(1)} — MindAura`; }, [section]);
   useEffect(() => { setVisited((v) => v.includes(section) ? v : [...v, section]); }, [section]);
 
   useEffect(() => {
