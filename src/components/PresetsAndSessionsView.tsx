@@ -331,7 +331,7 @@ export const SessionsView: React.FC = () => {
               <Clock className="h-5 w-5" />
             </div>
             <div className="space-y-1 max-w-md">
-              <h3 className="ios-headline text-white">No Sessions Recorded Yet</h3>
+              <h3 className="ios-headline text-white">No completed sessions yet</h3>
               <p className="ios-subhead text-white/60">
                 Start a rhythmic focus, meditation, or sleep session in Studio to track your duration and brainwave bands locally.
               </p>

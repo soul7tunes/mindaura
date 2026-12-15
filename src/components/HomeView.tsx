@@ -307,7 +307,7 @@ export const HomeView: React.FC = () => {
               }}
               className="min-h-[44px] min-w-[44px] px-2.5 text-[15px] font-medium text-white/80 hover:text-white cursor-pointer flex items-center justify-end"
             >
-              See All
+              See all
             </motion.button>
           </div>
 
@@ -370,7 +370,7 @@ export const HomeView: React.FC = () => {
               }}
               className="min-h-[44px] min-w-[44px] px-2.5 text-[15px] font-medium text-white/80 hover:text-white cursor-pointer flex items-center justify-end"
             >
-              Browse All 13
+              Browse all 13
             </motion.button>
           </div>
 
@@ -436,7 +436,7 @@ export const HomeView: React.FC = () => {
                   <Clock className="h-5 w-5" />
                 </div>
                 <div className="space-y-1 max-w-xs">
-                  <div className="ios-headline text-white">No Sessions Logged Yet</div>
+                  <div className="ios-headline text-white">No completed sessions yet</div>
                   <p className="ios-caption text-white/60 leading-[17px]">
                     Begin any session in Studio to capture your listening duration and target rhythm locally.
                   </p>
@@ -480,7 +480,7 @@ export const HomeView: React.FC = () => {
               }}
               className="min-h-[44px] min-w-[44px] px-2.5 text-[15px] font-medium text-white/80 hover:text-white cursor-pointer flex items-center justify-end"
             >
-              Read More
+              Read more
             </motion.button>
           </div>
 
