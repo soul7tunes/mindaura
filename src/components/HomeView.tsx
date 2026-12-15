@@ -173,7 +173,7 @@ export const HomeView: React.FC = () => {
           </div>
 
           <div className="mt-4 text-left">
-            <p className="text-[15px] font-bold text-white">Up Next</p><p className="text-[12px] text-red-400 font-semibold">Stop timer · total {queue.slice(0,5).reduce((a,pr)=>a+(queueMins[pr.id]??25),0)} min</p>
+            <p className="text-[15px] font-bold text-white">Up Next</p><p className="text-[14px] text-red-400 font-bold">Stop timer · {(() => { const idx = queue.findIndex(pr=>pr.id===activePresetId); const after = queue.slice(Math.max(0,idx)+1,5).reduce((a,pr)=>a+(queueMins[pr.id]??25)*60,0); const total = remainingSeconds + after; return `${Math.floor(total/3600)}:${String(Math.floor(total%3600/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')} left`; })()}</p>
             <div className="mt-2 flex gap-2">
               <button type="button" className="rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-black cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id))}>High → Low</button>
               <button type="button" className="rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(a)-hz(b)).map(pr=>pr.id))}>Low → High</button>
