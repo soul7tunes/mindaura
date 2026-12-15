@@ -150,7 +150,7 @@ export const HomeView: React.FC = () => {
               <button key={m} type="button" onClick={() => setDurationMinutes(m)} className={`rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${durationMinutes === m ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>{m} min</button>
             ))}
             {layers.slice(0, 3).map((l) => (
-              <button key={l.id} type="button" onClick={() => toggleLayer(l.id)} className={`rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${l.enabled ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>{l.soundId} {l.enabled ? '✓' : '+'}</button>
+              <button key={l.id} type="button" onClick={() => toggleLayer(l.id)} className={`rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${l.enabled ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>{l.soundId.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())} {l.enabled ? '✓' : '+'}</button>
             ))}
           </div>
           <label className="mt-3 mx-auto flex max-w-[280px] items-center gap-3 px-1 text-[13px] text-white/70">
