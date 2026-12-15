@@ -71,6 +71,10 @@ export const HomeView: React.FC = () => {
   const isPlaying = status === 'playing';
   const themeMeta = THEME_META[activeTheme];
   const popularPresets = presets.slice(0, 4);
+  const hz = (pr: typeof presets[number]) => Math.abs(pr.binaural.rightFrequency - pr.binaural.leftFrequency);
+  const [queueOrder, setQueueOrder] = React.useState<string[]>(() => [...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id));
+  const [queueMins, setQueueMins] = React.useState<Record<string, number>>({});
+  const queue = queueOrder.map(id=>presets.find(pr=>pr.id===id)).filter(Boolean) as typeof presets;
   const featuredSounds = SOUND_LIBRARY.slice(0, 4);
   const recentSessions = sessions.slice(0, 3);
 
@@ -165,6 +169,27 @@ export const HomeView: React.FC = () => {
           <div className="mt-1.5 flex justify-between text-[13px] text-white/60">
             <span>{Math.floor((durationMinutes * 60 - remainingSeconds) / 60)}:{String((durationMinutes * 60 - remainingSeconds) % 60).padStart(2, '0')}</span>
             <span>-{Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')} · {durationMinutes} min</span>
+          </div>
+
+          <div className="mt-4 text-left">
+            <p className="text-[15px] font-bold text-white">Up Next</p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" className="rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-black cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id))}>High → Low</button>
+              <button type="button" className="rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(a)-hz(b)).map(pr=>pr.id))}>Low → High</button>
+            </div>
+            {queue.slice(0,5).map((pr,i)=>(
+              <div key={pr.id} className="mt-2 flex items-center gap-3 rounded-[14px] bg-white/5 px-3 py-2">
+                <span className="w-5 font-bold text-white">{i+1}</span>
+                <button type="button" className="flex-1 text-left cursor-pointer" onClick={() => void loadPreset(pr, true)}>
+                  <span className="block text-[14px] font-semibold text-white">{pr.name}{pr.id===activePresetId ? ' · playing' : ''}</span>
+                  <span className="block text-[12px] text-white/60">{hz(pr).toFixed(1)} Hz · {queueMins[pr.id] ?? 25} min</span>
+                </button>
+                <button type="button" aria-label="Less time" className="text-white cursor-pointer" onClick={() => setQueueMins(m=>({...m,[pr.id]:Math.max(5,(m[pr.id]??25)-5)}))}>−</button>
+                <button type="button" aria-label="More time" className="text-white cursor-pointer" onClick={() => setQueueMins(m=>({...m,[pr.id]:(m[pr.id]??25)+5}))}>+</button>
+                <button type="button" aria-label="Move up" className="text-white cursor-pointer" onClick={() => setQueueOrder(o=>{const n=[...o]; if(i>0)[n[i-1],n[i]]=[n[i],n[i-1]]; return n;})}>↑</button>
+                <button type="button" aria-label="Move down" className="text-white cursor-pointer" onClick={() => setQueueOrder(o=>{const n=[...o]; if(i<n.length-1)[n[i+1],n[i]]=[n[i],n[i+1]]; return n;})}>↓</button>
+              </div>
+            ))}
           </div>
         </div>
         <div className="ios-separator" />
