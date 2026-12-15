@@ -144,7 +144,7 @@ export const HomeView: React.FC = () => {
             <button type="button" aria-label={isPlaying ? 'Pause' : 'Play'} className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white text-black shadow-lg cursor-pointer" onClick={isPlaying ? pauseSession : playSession}>{isPlaying ? <Pause className="h-8 w-8" fill="currentColor" strokeWidth={1.5} /> : <Play className="ml-1 h-8 w-8" fill="currentColor" strokeWidth={1.5} />}</button>
             <button type="button" aria-label="Next" className="flex h-[52px] w-[52px] items-center justify-center rounded-full text-white cursor-pointer" onClick={() => { const i = queue.findIndex((pr) => pr.id === activePresetId); const n = queue[(i + 1) % queue.length]; if (n) void loadPreset(n, isPlaying); }}><SkipForward className="h-7 w-7" fill="currentColor" strokeWidth={1.5} /></button>
           </div>
-          <p className="mt-5 text-center text-[12px] font-semibold uppercase tracking-wider text-white/50">Timer · Add a layer</p>
+          <p className="mt-5 text-center text-[12px] font-semibold uppercase tracking-wider text-white/50">Timer</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             {[10, 25, 45, 60].map((m) => (
               <button key={m} type="button" onClick={() => setDurationMinutes(m)} className={`rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${durationMinutes === m ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>{m} min</button>
@@ -202,7 +202,7 @@ export const HomeView: React.FC = () => {
             Stereo headphones recommended for binaural intervals
           </span>
           <span className="font-mono-ios text-white/80">
-            100% Local Web Audio DSP
+            Runs fully on your device
           </span>
         </div>
       </section>

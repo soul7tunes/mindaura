@@ -109,7 +109,7 @@ export const PresetsView: React.FC = () => {
               }}
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span>Play in Studio</span>
+              <span>Play now</span>
             </IOSButton>
 
             <IOSButton
