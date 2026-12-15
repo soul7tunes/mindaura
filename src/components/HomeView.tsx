@@ -183,7 +183,7 @@ export const HomeView: React.FC = () => {
               <div key={pr.id} className="mt-2 flex items-center gap-3 rounded-[14px] bg-white/5 px-3 py-2">
                 <span className="w-5 font-bold text-white">{i+1}</span>
                 <button type="button" className="flex-1 text-left cursor-pointer" onClick={() => void loadPreset(pr, true)}>
-                  <span className="block text-[14px] font-semibold text-white">{pr.name}{pr.id===activePresetId ? ' · playing' : ''}</span>
+                  <span className="block text-[14px] font-semibold text-white">{pr.name}{pr.id===activePresetId && isPlaying ? ' · playing' : pr.id===activePresetId ? ' · paused' : ''}</span>
                   <span className="block text-[12px] text-white/60">{hz(pr).toFixed(1)} Hz · {queueMins[pr.id] ?? 25} min</span>
                 </button>
                 <button type="button" aria-label="Less time" className="text-white cursor-pointer" onClick={() => setQueueMins(m=>({...m,[pr.id]:Math.max(5,(m[pr.id]??25)-5)}))}>−</button>
