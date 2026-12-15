@@ -29,6 +29,9 @@ export const NowPlayingMiniPlayer: React.FC = () => {
     remainingSeconds,
     isSleepFading,
     sleepFadeSecondsLeft,
+    presets,
+    activePresetId,
+    loadPreset,
   } = useStudio();
 
   const [volumeOpen, setVolumeOpen] = useState(false);
@@ -149,6 +152,7 @@ export const NowPlayingMiniPlayer: React.FC = () => {
             </motion.span>
           </motion.button>
 
+          <button type="button" aria-label="Previous" className="text-white text-lg cursor-pointer px-1" onClick={(e)=>{e.stopPropagation(); const ids=(()=>{try{return JSON.parse(localStorage.getItem('ma_queue')||'null')||presets.map((pr:any)=>pr.id)}catch{return presets.map((pr:any)=>pr.id)}})(); const i=ids.indexOf(activePresetId); const n=presets.find((pr:any)=>pr.id===ids[(i-1+ids.length)%ids.length]); if(n) void loadPreset(n,isPlaying);}}>⏮</button>
           {/* Play / Pause Toggle (Uses CSS contrast-color on accent background) */}
           <motion.button
             type="button"
@@ -168,6 +172,7 @@ export const NowPlayingMiniPlayer: React.FC = () => {
           >
             <IOSPlayPauseIcon isPlaying={isPlaying} size={17} />
           </motion.button>
+          <button type="button" aria-label="Next" className="text-white text-lg cursor-pointer px-1" onClick={(e)=>{e.stopPropagation(); const ids=(()=>{try{return JSON.parse(localStorage.getItem('ma_queue')||'null')||presets.map((pr:any)=>pr.id)}catch{return presets.map((pr:any)=>pr.id)}})(); const i=ids.indexOf(activePresetId); const n=presets.find((pr:any)=>pr.id===ids[(i+1)%ids.length]); if(n) void loadPreset(n,isPlaying);}}>⏭</button>
         </div>
       </div>
 

@@ -74,6 +74,7 @@ export const HomeView: React.FC = () => {
   const hz = (pr: typeof presets[number]) => Math.abs(pr.binaural.rightFrequency - pr.binaural.leftFrequency);
   const [queueOrder, setQueueOrder] = React.useState<string[]>(() => { try { const v = JSON.parse(localStorage.getItem('ma_queue') || 'null'); if (Array.isArray(v) && v.length) return v; } catch {} return [...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id); });
   React.useEffect(() => { try { localStorage.setItem('ma_queue', JSON.stringify(queueOrder)); } catch {} }, [queueOrder]);
+  const [queueOpen, setQueueOpen] = React.useState(true);
   const [queueMins, setQueueMins] = React.useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem('ma_queue_mins') || '{}'); } catch { return {}; } });
   React.useEffect(() => { try { localStorage.setItem('ma_queue_mins', JSON.stringify(queueMins)); } catch {} }, [queueMins]);
   const queue = queueOrder.map(id=>presets.find(pr=>pr.id===id)).filter(Boolean) as typeof presets;
@@ -174,12 +175,12 @@ export const HomeView: React.FC = () => {
           </div>
 
           <div className="mt-4 text-left">
-            <p className="text-[15px] font-bold text-white">Up Next</p><p className="text-[14px] text-red-400 font-bold">Stop timer · {Math.floor(remainingSeconds/60)}:{String(remainingSeconds%60).padStart(2,'0')} left</p>
+            <button type="button" className="text-[15px] font-bold text-white cursor-pointer" onClick={() => setQueueOpen(o=>!o)}>Up Next {queueOpen ? "▾" : "▸"}</button><p className="text-[14px] text-red-400 font-bold">Stop timer · {Math.floor(remainingSeconds/60)}:{String(remainingSeconds%60).padStart(2,'0')} left</p>
             <div className="mt-2 flex gap-2">
               <button type="button" className="rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-black cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id))}>High → Low</button>
               <button type="button" className="rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(a)-hz(b)).map(pr=>pr.id))}>Low → High</button>
             </div>
-            {queue.map((pr,i)=>(
+            {queueOpen && queue.map((pr,i)=>(
               <div key={pr.id} className="mt-2 flex items-center gap-3 rounded-[14px] bg-white/5 px-3 py-2">
                 <span className="w-5 font-bold text-white">{i+1}</span>
                 <button type="button" className="flex-1 text-left cursor-pointer" onClick={() => void loadPreset(pr, true)}>
