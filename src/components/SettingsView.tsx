@@ -400,7 +400,7 @@ export const SettingsView: React.FC = () => {
               Save your current setting in one tap, restore it anytime in one tap.
               {meriSetting
                 ? ` Saved ${new Date(meriSetting.savedAt).toLocaleString()}.`
-                : ' Abhi koi saved setting nahi hai.'}
+                : ' No settings saved yet.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

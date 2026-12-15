@@ -537,7 +537,7 @@ export const StudioView: React.FC = () => {
           <section className="ios-card space-y-3 lg:col-span-6 flex min-h-0 flex-col">
             <div className="flex items-center justify-between">
               <h2 className="ios-headline text-white">Signal Monitor</h2>
-              <span className="ios-caption text-white/55">Web Audio AnalyserNode</span>
+              <span className="ios-caption text-white/55">Live audio visualizer</span>
             </div>
 
             <AudioVisualizer

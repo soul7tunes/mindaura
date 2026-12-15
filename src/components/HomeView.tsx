@@ -211,7 +211,7 @@ export const HomeView: React.FC = () => {
       <section className="space-y-2.5 ma-reveal ma-reveal-1">
         <div className="flex items-center justify-between px-1">
           <h2 className="ios-headline text-white">Brainwave Rhythms</h2>
-          <span className="ios-caption text-white/60">Tap a rhythm to morph theme & load</span>
+          <span className="ios-caption text-white/60">Click a rhythm to change the theme and load it.</span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
