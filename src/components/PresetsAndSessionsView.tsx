@@ -146,7 +146,7 @@ export const PresetsView: React.FC = () => {
                   transition={IOS_SPRING_RELEASE}
                   onClick={() => {
                     triggerHaptic(10);
-                    deleteCustomPreset(preset.id);
+                    if (window.confirm('Delete this preset? This cannot be undone.')) deleteCustomPreset(preset.id);
                   }}
                   aria-label={`Delete ${preset.name}`}
                   className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] bg-[var(--ios-bg-tertiary)] text-[var(--ios-red)] hover:bg-[#FF453A]/15 specular-sheen cursor-pointer"
