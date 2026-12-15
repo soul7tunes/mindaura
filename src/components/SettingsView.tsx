@@ -457,6 +457,7 @@ export const SettingsView: React.FC = () => {
           </div>
         </section>
       </div>
+      <button type="button" className="mt-4 rounded-full bg-white px-5 py-3 font-semibold text-black cursor-pointer" onClick={() => window.open("https://mindaura.pages.dev/","_blank")}>Check for updates</button>
     </AccordionGroup>
   );
 };
