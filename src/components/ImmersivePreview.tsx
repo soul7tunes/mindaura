@@ -51,7 +51,7 @@ export const ImmersivePreview: React.FC = () => {
     <div ref={ref} data-testid="immersive-preview" data-in-view={inView ? 'true' : 'false'}>
       <div className="mb-3 flex items-end justify-between gap-3 px-1">
         <div>
-          <h2 className="ios-title2 text-white">Immersive</h2>
+          <h1 className="ios-title2 text-white">Immersive</h1>
           <p className="ios-subhead text-white/60">
             Fullscreen visual session — tap to enter, double-tap to exit.
           </p>
