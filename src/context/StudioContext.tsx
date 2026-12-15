@@ -356,8 +356,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     mindAuraEngine.cancelSleepFade();
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: queue auto-next
   // Session countdown timer + 30-second smart sleep timer exponential fade-out
+  // biome-ignore lint/correctness/useExhaustiveDependencies: queue auto-next
   useEffect(() => {
     if (status !== 'playing') return;
 
