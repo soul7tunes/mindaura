@@ -72,7 +72,8 @@ export const HomeView: React.FC = () => {
   const themeMeta = THEME_META[activeTheme];
   const popularPresets = presets.slice(0, 4);
   const hz = (pr: typeof presets[number]) => Math.abs(pr.binaural.rightFrequency - pr.binaural.leftFrequency);
-  const [queueOrder, setQueueOrder] = React.useState<string[]>(() => [...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id));
+  const [queueOrder, setQueueOrder] = React.useState<string[]>(() => { try { const v = JSON.parse(localStorage.getItem('ma_queue') || 'null'); if (Array.isArray(v) && v.length) return v; } catch {} return [...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id); });
+  React.useEffect(() => { try { localStorage.setItem('ma_queue', JSON.stringify(queueOrder)); } catch {} }, [queueOrder]);
   const [queueMins, setQueueMins] = React.useState<Record<string, number>>({});
   const queue = queueOrder.map(id=>presets.find(pr=>pr.id===id)).filter(Boolean) as typeof presets;
   const featuredSounds = SOUND_LIBRARY.slice(0, 4);
@@ -172,7 +173,7 @@ export const HomeView: React.FC = () => {
           </div>
 
           <div className="mt-4 text-left">
-            <p className="text-[15px] font-bold text-white">Up Next</p>
+            <p className="text-[15px] font-bold text-white">Up Next</p><p className="text-[12px] text-red-400 font-semibold">Stop timer · total {queue.slice(0,5).reduce((a,pr)=>a+(queueMins[pr.id]??25),0)} min</p>
             <div className="mt-2 flex gap-2">
               <button type="button" className="rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-black cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id))}>High → Low</button>
               <button type="button" className="rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(a)-hz(b)).map(pr=>pr.id))}>Low → High</button>

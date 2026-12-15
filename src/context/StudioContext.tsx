@@ -356,6 +356,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     mindAuraEngine.cancelSleepFade();
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: queue auto-next
   // Session countdown timer + 30-second smart sleep timer exponential fade-out
   useEffect(() => {
     if (status !== 'playing') return;
@@ -378,8 +379,16 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               sleepFadeActiveRef.current = false;
               setIsSleepFading(false);
               setSleepFadeSecondsLeft(0);
-              setStatus('paused');
               recordCompletedOrStoppedSession(true);
+              try {
+                const order = JSON.parse(localStorage.getItem('ma_queue') || 'null') as string[] | null;
+                const ids = order && order.length ? order : presets.map((pr) => pr.id);
+                const idx = ids.indexOf(activePresetId || '');
+                const nextId = ids[(idx + 1) % ids.length];
+                const next = presets.find((pr) => pr.id === nextId);
+                if (next && next.id !== activePresetId) { void loadPreset(next, true); setRemainingSeconds(durationMinutes * 60); return; }
+              } catch {}
+              setStatus('paused');
               setRemainingSeconds(durationMinutes * 60);
             });
           }
