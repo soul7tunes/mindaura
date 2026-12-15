@@ -175,7 +175,7 @@ export const HomeView: React.FC = () => {
           </div>
 
           <div className="mt-4 text-left">
-            <button type="button" className="text-[15px] font-bold text-white cursor-pointer" onClick={() => setQueueOpen(o=>!o)}>Up Next {queueOpen ? "▾" : "▸"}</button><p className="text-[14px] text-red-400 font-bold">Stop timer · {Math.floor(remainingSeconds/60)}:{String(remainingSeconds%60).padStart(2,'0')} left</p>
+            <button type="button" className="rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-black cursor-pointer" onClick={() => setQueueOpen(o=>!o)}>Up Next {queueOpen ? "Hide ▾" : "Show ▸"}</button><p className="text-[14px] text-red-400 font-bold">Stop timer · {Math.floor(remainingSeconds/60)}:{String(remainingSeconds%60).padStart(2,'0')} left</p>
             <div className="mt-2 flex gap-2">
               <button type="button" className="rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-black cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id))}>High → Low</button>
               <button type="button" className="rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(a)-hz(b)).map(pr=>pr.id))}>Low → High</button>
