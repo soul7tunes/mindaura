@@ -1205,3 +1205,5 @@ button.contrast-on-accent:active {
   .ma-hero { padding: 16px !important; }
   .ma-hero .ios-title1 { font-size: 26px !important; }
 }
+
+@media (max-width:640px){ .ma-dock{height:60px !important; padding:6px 8px !important;} .ma-dock svg{width:26px !important;height:26px !important;} .ma-dock span{font-size:12px !important;} }
