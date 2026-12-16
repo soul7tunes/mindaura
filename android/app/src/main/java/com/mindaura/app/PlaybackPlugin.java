@@ -17,6 +17,7 @@ public class PlaybackPlugin extends Plugin {
   @PluginMethod public void start(PluginCall call){
     Intent i=new Intent(getContext(),PlaybackService.class).setAction(PlaybackService.ACTION_START);
     i.putExtra("title",call.getString("title","MindAura"));
+    i.putExtra("text",call.getString("text","Now playing"));
     if(Build.VERSION.SDK_INT>=26)getContext().startForegroundService(i);else getContext().startService(i);
     call.resolve();
   }

@@ -77,6 +77,8 @@ interface StudioContextValue {
   durationMinutes: number;
   setDurationMinutes: (mins: number) => void;
   remainingSeconds: number;
+  stopRemainingSeconds: number;
+  adjustStopTimer: (deltaMinutes: number) => void;
   seekToElapsedSeconds: (elapsed: number) => void;
   isSleepFading: boolean;
   sleepFadeSecondsLeft: number;
@@ -158,6 +160,42 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const initialDuration = savedInitial?.durationMinutes ?? initialPreset.durationMinutes;
   const [durationMinutes, setDurationMinutesState] = useState<number>(initialDuration);
   const [remainingSeconds, setRemainingSeconds] = useState<number>(initialDuration * 60);
+  // Stop timer is SEPARATE from the per-track timer: fixed total, counts down
+  // only while playing, never changes when a song is clicked / next / seek.
+  const queueMinsFor = useCallback((id: string | null): number => {
+    try { const m = JSON.parse(localStorage.getItem('ma_queue_mins') || '{}'); if (id && typeof m[id] === 'number') return m[id]; } catch { /* noop */ }
+    return 25;
+  }, []);
+  const queueIds = useCallback((): string[] => {
+    try { const o = JSON.parse(localStorage.getItem('ma_queue') || 'null'); if (Array.isArray(o) && o.length) return o; } catch { /* noop */ }
+    return BUILT_IN_PRESETS.map((pr) => pr.id);
+  }, []);
+  const defaultStopSeconds = useCallback((): number =>
+    queueIds().reduce((sum, id) => sum + queueMinsFor(id) * 60, 0), [queueIds, queueMinsFor]);
+  const [stopRemainingSeconds, setStopRemainingSeconds] = useState<number>(() => {
+    try {
+      const o = JSON.parse(localStorage.getItem('ma_queue') || 'null');
+      const m = JSON.parse(localStorage.getItem('ma_queue_mins') || '{}');
+      const ids: string[] = Array.isArray(o) && o.length ? o : BUILT_IN_PRESETS.map((pr) => pr.id);
+      return ids.reduce((sum, id) => sum + (typeof m[id] === 'number' ? m[id] : 25) * 60, 0);
+    } catch { return BUILT_IN_PRESETS.length * 25 * 60; }
+  });
+  const stopRemainingRef = useRef(stopRemainingSeconds);
+  useEffect(() => { stopRemainingRef.current = stopRemainingSeconds; }, [stopRemainingSeconds]);
+  const adjustStopTimer = useCallback((deltaMinutes: number) => {
+    setStopRemainingSeconds((prev) => clamp(prev + deltaMinutes * 60, 60, 8 * 60 * 60));
+  }, []);
+  const notifyPlayback = useCallback((preset: AudioPreset) => {
+    const ids = queueIds();
+    const idx = ids.indexOf(preset.id);
+    const next = BUILT_IN_PRESETS.find((pr) => pr.id === ids[idx + 1]);
+    const hz = Math.abs(preset.binaural.rightFrequency - preset.binaural.leftFrequency);
+    const cap = (window as unknown as { Capacitor?: { Plugins?: { Playback?: { start: (o: { title: string; text: string }) => Promise<void> } } } }).Capacitor;
+    void cap?.Plugins?.Playback?.start({
+      title: `${preset.name} · ${hz.toFixed(1)} Hz`,
+      text: next ? `Up next: ${next.name} · ${queueMinsFor(next.id)} min` : 'Last in Up Next',
+    }).catch(() => undefined);
+  }, [queueIds, queueMinsFor]);
   const [isSleepFading, setIsSleepFading] = useState<boolean>(false);
   const [sleepFadeSecondsLeft, setSleepFadeSecondsLeft] = useState<number>(0);
   const [status, setStatus] = useState<PlaybackStatus>('stopped');
@@ -363,6 +401,18 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     const id = window.setInterval(() => {
       elapsedSecondsRef.current += 1;
+      // Fixed stop timer: ends playback even mid-track, whatever song plays.
+      if (stopRemainingRef.current <= 1) {
+        setStopRemainingSeconds(0);
+        mindAuraEngine.stop(0.25);
+        setStatus('stopped');
+        recordCompletedOrStoppedSession(true);
+        const cap = (window as unknown as { Capacitor?: { Plugins?: { Playback?: { stop: () => Promise<void> } } } }).Capacitor;
+        void cap?.Plugins?.Playback?.stop().catch(() => undefined);
+        setStopRemainingSeconds(defaultStopSeconds());
+        return;
+      }
+      setStopRemainingSeconds((prev) => Math.max(0, prev - 1));
 
       if (sleepFadeActiveRef.current) {
         setSleepFadeSecondsLeft((prev) => Math.max(0, prev - 1));
@@ -381,12 +431,13 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               setSleepFadeSecondsLeft(0);
               recordCompletedOrStoppedSession(true);
               try {
-                const order = JSON.parse(localStorage.getItem('ma_queue') || 'null') as string[] | null;
-                const ids = order && order.length ? order : presets.map((pr) => pr.id);
+                const ids = queueIds();
                 const idx = ids.indexOf(activePresetId || '');
-                const nextId = ids[idx + 1]; if (!nextId) { setStatus('paused'); setRemainingSeconds(durationMinutes * 60); return; }
+                const nextId = ids[idx + 1]; if (!nextId) { setStatus('stopped'); return; }
                 const next = presets.find((pr) => pr.id === nextId);
-                if (next && next.id !== activePresetId) { void loadPreset(next, true); setRemainingSeconds(durationMinutes * 60); return; }
+                // Per-track time = that track's queue time (default 25 / custom).
+                // Stop timer keeps counting, it is NOT reset here.
+                if (next && next.id !== activePresetId) { void loadPreset(next, true); return; }
               } catch {}
               setStatus('paused');
               setRemainingSeconds(durationMinutes * 60);
@@ -399,7 +450,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }, 1000);
 
     return () => window.clearInterval(id);
-  }, [status, durationMinutes, recordCompletedOrStoppedSession]);
+  }, [status, durationMinutes, recordCompletedOrStoppedSession, queueIds, defaultStopSeconds]);
 
   const playSession = useCallback(async () => {
     if (previewingSoundId) {
@@ -410,22 +461,22 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (status === 'stopped') {
       sessionStartRef.current = new Date().toISOString();
       elapsedSecondsRef.current = 0;
-      if (remainingSeconds <= 0) {
-        setRemainingSeconds(durationMinutes * 60);
-      }
+      const trackMins = queueMinsFor(activePresetId);
+      setDurationMinutesState(trackMins);
+      setRemainingSeconds(trackMins * 60);
     } else if (remainingSeconds <= 0) {
       setRemainingSeconds(durationMinutes * 60);
     }
     try {
       await mindAuraEngine.play(buildSnapshot());
       setStatus('playing');
-      const cap = (window as unknown as { Capacitor?: { Plugins?: { Playback?: { start: (o: { title: string }) => Promise<void> } } } }).Capacitor;
-      void cap?.Plugins?.Playback?.start({ title: `${sessionName} · ${activeBand} · ${targetHz.toFixed(1)} Hz` }).catch(() => undefined);
+      const active = [...BUILT_IN_PRESETS, ...customPresets].find((pr) => pr.id === activePresetId);
+      if (active) notifyPlayback(active);
     } catch (error) {
       console.error('MindAura playback failed to start', error);
       setStatus('stopped');
     }
-  }, [previewingSoundId, clearSleepFadeState, status, remainingSeconds, durationMinutes, buildSnapshot, sessionName, activeBand, targetHz]);
+  }, [previewingSoundId, clearSleepFadeState, status, remainingSeconds, durationMinutes, buildSnapshot, customPresets, activePresetId, notifyPlayback, queueMinsFor]);
 
   const pauseSession = useCallback(async () => {
     clearSleepFadeState();
@@ -445,7 +496,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setStatus('stopped');
     recordCompletedOrStoppedSession(false);
     setRemainingSeconds(durationMinutes * 60);
-  }, [clearSleepFadeState, durationMinutes, recordCompletedOrStoppedSession]);
+    setStopRemainingSeconds(defaultStopSeconds());
+  }, [clearSleepFadeState, durationMinutes, recordCompletedOrStoppedSession, defaultStopSeconds]);
 
   const updateBinaural = useCallback((patch: Partial<BinauralConfig>) => {
     setBinaural((prev) => ({
@@ -568,7 +620,11 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           volume: l.volume,
         }))
       );
-      // Stop timer fixed: preset change does not change duration
+      // Per-track timer = this track's queue time. Stop timer is separate
+      // and fixed: clicking a song never changes it.
+      const trackMins = queueMinsFor(preset.id);
+      setDurationMinutesState(trackMins);
+      setRemainingSeconds(trackMins * 60);
 
       if (autoPlay) {
         sessionStartRef.current = new Date().toISOString();
@@ -589,9 +645,10 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           fadeOutSeconds: settings.fadeOutSeconds,
         });
         setStatus('playing');
+        notifyPlayback(preset);
       }
     },
-    [masterVolume, settings.fadeInSeconds, settings.fadeOutSeconds]
+    [masterVolume, settings.fadeInSeconds, settings.fadeOutSeconds, queueMinsFor, notifyPlayback]
   );
 
   useEffect(() => {
@@ -754,6 +811,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         durationMinutes,
         setDurationMinutes,
         remainingSeconds,
+        stopRemainingSeconds,
+        adjustStopTimer,
         seekToElapsedSeconds,
         isSleepFading,
         sleepFadeSecondsLeft,

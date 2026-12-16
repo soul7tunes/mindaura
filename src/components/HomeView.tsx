@@ -58,6 +58,8 @@ export const HomeView: React.FC = () => {
     togglePreviewSound,
     previewingSoundId,
     remainingSeconds,
+    stopRemainingSeconds,
+    adjustStopTimer,
     durationMinutes,
     activePresetId,
     setDurationMinutes,
@@ -171,11 +173,15 @@ export const HomeView: React.FC = () => {
           />
           <div className="mt-1.5 flex justify-between text-[13px] text-white/60">
             <span>{Math.floor((durationMinutes * 60 - remainingSeconds) / 60)}:{String((durationMinutes * 60 - remainingSeconds) % 60).padStart(2, '0')}</span>
-            <span>-{Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')} · {durationMinutes} min</span>
+            <span>{Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')} left · {durationMinutes} min</span>
           </div>
 
           <div className="mt-4 text-left">
-            <button type="button" className="rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-black cursor-pointer" onClick={() => setQueueOpen(o=>!o)}>Up Next {queueOpen ? "Hide ▾" : "Show ▸"}</button><p className="text-[14px] text-red-400 font-bold">Stop timer · {Math.floor(remainingSeconds/60)}:{String(remainingSeconds%60).padStart(2,'0')} left</p>
+            <button type="button" className="rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-black cursor-pointer" onClick={() => setQueueOpen(o=>!o)}>Up Next {queueOpen ? "Hide ▾" : "Show ▸"}</button>
+            <p className="mt-2 flex items-center gap-2 text-[14px] text-red-400 font-bold">Stop timer · {Math.floor(stopRemainingSeconds/3600)}:{String(Math.floor(stopRemainingSeconds%3600/60)).padStart(2,'0')}:{String(stopRemainingSeconds%60).padStart(2,'0')} left
+              <button type="button" aria-label="Stop timer 5 minutes less" className="rounded-full bg-white/10 px-2 py-0.5 text-white cursor-pointer" onClick={() => adjustStopTimer(-5)}>−5</button>
+              <button type="button" aria-label="Stop timer 5 minutes more" className="rounded-full bg-white/10 px-2 py-0.5 text-white cursor-pointer" onClick={() => adjustStopTimer(5)}>+5</button>
+            </p>
             <div className="mt-2 flex gap-2">
               <button type="button" className="rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-black cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(b)-hz(a)).map(pr=>pr.id))}>High → Low</button>
               <button type="button" className="rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer" onClick={() => setQueueOrder([...presets].sort((a,b)=>hz(a)-hz(b)).map(pr=>pr.id))}>Low → High</button>
@@ -185,10 +191,10 @@ export const HomeView: React.FC = () => {
                 <span className="w-5 font-bold text-white">{i+1}</span>
                 <button type="button" className="flex-1 text-left cursor-pointer" onClick={() => void loadPreset(pr, true)}>
                   <span className="block text-[14px] font-semibold text-white">{pr.name}{pr.id===activePresetId && isPlaying ? ' · playing' : pr.id===activePresetId ? ' · paused' : ''}</span>
-                  <span className="block text-[12px] text-white/60">{hz(pr).toFixed(1)} Hz · {queueMins[pr.id] ?? 25} min</span>
+                  <span className="block text-[12px] text-white/60">{pr.method === 'pure' ? '432 Hz carrier tone' : `${hz(pr).toFixed(1)} Hz`} · {queueMins[pr.id] ?? 25} min</span>
                 </button>
-                <button type="button" aria-label="Less time" className="text-white cursor-pointer" onClick={() => setQueueMins(m=>({...m,[pr.id]:Math.max(5,(m[pr.id]??25)-5)}))}>−</button>
-                <button type="button" aria-label="More time" className="text-white cursor-pointer" onClick={() => setQueueMins(m=>({...m,[pr.id]:(m[pr.id]??25)+5}))}>+</button>
+                <button type="button" aria-label="Less time" className="text-white cursor-pointer" onClick={() => { const v=Math.max(5,(queueMins[pr.id]??25)-5); setQueueMins(m=>({...m,[pr.id]:v})); if(pr.id===activePresetId) setDurationMinutes(v); }}>−</button>
+                <button type="button" aria-label="More time" className="text-white cursor-pointer" onClick={() => { const v=(queueMins[pr.id]??25)+5; setQueueMins(m=>({...m,[pr.id]:v})); if(pr.id===activePresetId) setDurationMinutes(v); }}>+</button>
                 <button type="button" aria-label="Move up" className="text-white cursor-pointer" onClick={() => setQueueOrder(o=>{const n=[...o]; if(i>0)[n[i-1],n[i]]=[n[i],n[i-1]]; return n;})}>↑</button>
                 <button type="button" aria-label="Move down" className="text-white cursor-pointer" onClick={() => setQueueOrder(o=>{const n=[...o]; if(i<n.length-1)[n[i+1],n[i]]=[n[i],n[i+1]]; return n;})}>↓</button>
               </div>

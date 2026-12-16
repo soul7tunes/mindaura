@@ -2,6 +2,7 @@ package com.mindaura.app;
 import android.app.*;
 import android.content.*;
 import android.os.*;
+import android.graphics.BitmapFactory;
 import androidx.core.app.NotificationCompat;
 public class PlaybackService extends Service {
   public static final String ACTION_START="com.mindaura.app.START";
@@ -21,11 +22,15 @@ public class PlaybackService extends Service {
     }
     String title=intent!=null?intent.getStringExtra("title"):"MindAura";
     if(title==null)title="MindAura";
+    String text=intent!=null?intent.getStringExtra("text"):null;
+    if(text==null)text="Now playing";
     NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
     if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(new NotificationChannel("playback","Playback",NotificationManager.IMPORTANCE_LOW));
     PendingIntent pi=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     Notification n=new NotificationCompat.Builder(this,"playback")
-      .setContentTitle(title).setContentText("Now playing")
+      .setContentTitle(title).setContentText(text)
+      .setLargeIcon(BitmapFactory.decodeResource(getResources(),R.mipmap.ic_launcher))
+      .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
       .setSmallIcon(R.mipmap.ic_notification).setContentIntent(pi).setOngoing(true)
       .addAction(android.R.drawable.ic_media_previous,"Previous",control("previous",3))
       .addAction(android.R.drawable.ic_media_pause,"Pause",control("pause",1))
